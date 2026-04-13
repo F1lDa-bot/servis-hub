@@ -1,0 +1,3 @@
+## 2024-04-13 - [DOM Reflow optimization]
+**Learning:** Found widespread usage of `element.innerHTML +=` inside loops across `consultant_booking.html` and `technic_calendar.html`. The calendar files clear container content (`innerHTML = ''`) before repopulating it, meaning `element.innerHTML +=` can safely be replaced by accumulating a string in memory and running `element.innerHTML += string` or `element.innerHTML = string` after the loop.
+**Action:** Always batch DOM updates into string variables (e.g., `let htmlAccumulator = ''`) when generating lists or grids dynamically to prevent browser repainting on each loop iteration.
