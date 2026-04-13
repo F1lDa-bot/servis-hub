@@ -1,0 +1,3 @@
+## 2024-04-13 - [DOM Performance in vanilla JS]
+**Learning:** In vanilla JS files like `technic_calendar.html` and `consultant_booking.html`, using `innerHTML +=` inside loops forces the browser to repeatedly re-parse the DOM, negatively affecting performance. Even in environments without front-end frameworks, string buffers should be used to build the HTML string first, updating `innerHTML` only once at the end of the loop, or use `insertAdjacentHTML` for appending single items without touching existing nodes.
+**Action:** Always refactor `element.innerHTML +=` inside loops to accumulate a string buffer variable and set `element.innerHTML = buffer` after the loop.
