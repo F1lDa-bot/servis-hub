@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="neo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Správa systému</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: { 'neo-bg': '#fffdf5', 'neo-black': '#1a1a1a', 'neo-blue': '#3b82f6', 'neo-red': '#ff6b6b', 'neo-yellow': '#ffda47' },
+                    fontFamily: { 'display': ['"Space Grotesk"', 'sans-serif'], 'body': ['"Inter"', 'sans-serif'] },
+                    boxShadow: { 'neo': '4px 4px 0px 0px #1a1a1a' }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #fffdf5; font-family: 'Inter', sans-serif; }
+        .neo-box { background: white; border: 2px solid #1a1a1a; border-radius: 20px; box-shadow: 6px 6px 0px 0px #1a1a1a; }
+        .neo-input { border: 2px solid #1a1a1a; padding: 0.75rem; border-radius: 12px; width: 100%; font-family: 'Space Grotesk', monospace; }
+        .neo-btn { border: 2px solid #1a1a1a; padding: 0.75rem; border-radius: 12px; font-weight: 800; text-transform: uppercase; box-shadow: 3px 3px 0px 0px #1a1a1a; background: white; cursor: pointer; }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 0; }
+        .neo-btn:disabled { background: #eee; cursor: not-allowed; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <div id="login-section" class="flex min-h-[80vh] items-center justify-center">
+        <div class="neo-box w-full max-w-md p-8">
+            <h2 class="text-3xl font-bold text-center mb-8 font-display">ADMIN</h2>
+            <form id="login-form" class="space-y-4">
+                <input type="email" id="login-email" required class="neo-input" placeholder="Email">
+                <input type="password" id="login-password" required class="neo-input" placeholder="Heslo">
+                <button type="submit" id="login-btn" class="neo-btn bg-neo-blue text-white w-full">Přihlásit</button>
+            </form>
+            <div id="login-message" class="text-center mt-4 font-bold text-neo-red"></div>
+        </div>
+    </div>
+
+    <div id="admin-content" class="hidden max-w-7xl mx-auto">
+        <header class="neo-box p-6 mb-8 flex justify-between items-center bg-white">
+            <h1 class="text-3xl font-bold font-display">System Admin</h1>
+            <div class="flex gap-2">
+                <a href="technic_calendar.html" class="neo-btn text-xs bg-neo-yellow">Technik</a>
+                <a href="consultant_booking.html" class="neo-btn text-xs bg-purple-200">Konzultant</a>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="space-y-8">
+                <div class="neo-box p-6">
+                    <h2 class="font-bold mb-4 border-b-2 border-black pb-2">Uživatelé</h2>
+                    <select id="user-select" class="neo-input"><option value="">Načítání...</option></select>
+                </div>
+                <div id="reset-card" class="neo-box p-6 opacity-50 pointer-events-none">
+                    <h2 class="font-bold mb-4 text-neo-red">Reset Hesla</h2>
+                    <input type="text" id="new-password" class="neo-input mb-4" placeholder="Nové heslo">
+                    <button id="reset-btn" class="neo-btn bg-neo-red text-white w-full">Resetovat</button>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-2 space-y-8">
+                 <div id="mappings-card" class="neo-box p-6 opacity-50 pointer-events-none min-h-[300px]">
+                    <h2 class="font-bold mb-4 text-neo-blue">Propojení</h2>
+                    <div id="mappings-list" class="grid grid-cols-2 gap-2 max-h-[400px] overflow-y-auto"></div>
+                    <button id="save-mappings-btn" class="neo-btn bg-neo-blue text-white mt-4 w-full">Uložit změny</button>
+                </div>
+
+                <div class="neo-box p-6 bg-yellow-50 border-neo-yellow">
+                    <h2 class="font-bold mb-4 text-yellow-800">Přidat Návod</h2>
+                    <form id="add-guide-form" class="space-y-4">
+                        <input type="text" id="guide-title" class="neo-input" placeholder="Název" required>
+                        <input type="text" id="guide-category" class="neo-input" placeholder="Kategorie" required>
+                        <input type="url" id="guide-url" class="neo-input" placeholder="URL" required>
+                        <button type="submit" class="neo-btn bg-neo-yellow w-full">Publikovat</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API = 'api/';
+        let token = localStorage.getItem('admin_token');
+        
+        async function api(ep, body) {
+            const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+            if(token) opts.headers['Authorization'] = 'Bearer '+token;
+            if(body) opts.body = JSON.stringify(body);
+            const r = await fetch(API + ep, opts);
+            if(!r.ok) throw new Error('Chyba');
+            return r.json();
+        }
+
+        if(token) init(); else showLogin();
+
+        function showLogin() { document.getElementById('login-section').classList.remove('hidden'); }
+        
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+                const res = await api('auth/login.php', { email: document.getElementById('login-email').value, password: document.getElementById('login-password').value });
+                if(res.token && res.user.role === 'admin') {
+                    token = res.token; localStorage.setItem('admin_token', token);
+                    document.getElementById('login-section').classList.add('hidden');
+                    init();
+                } else alert('Nejste admin');
+            } catch(e) { alert('Chyba přihlášení'); }
+        };
+
+        async function init() {
+            document.getElementById('admin-content').classList.remove('hidden');
+            const data = await api('admin/admin_get_users.php');
+            const sel = document.getElementById('user-select');
+            sel.innerHTML = '<option value="">-- Vyberte --</option>';
+            data.users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id; opt.textContent = `${u.first_name} ${u.last_name} (${u.role})`; opt.dataset.role = u.role;
+                sel.appendChild(opt);
+            });
+
+            sel.onchange = () => {
+                const uid = sel.value;
+                const role = sel.options[sel.selectedIndex].dataset.role;
+                if(!uid) return;
+                document.getElementById('reset-card').classList.remove('opacity-50', 'pointer-events-none');
+                document.getElementById('mappings-card').classList.remove('opacity-50', 'pointer-events-none');
+                loadMappings(uid, role);
+                
+                document.getElementById('reset-btn').onclick = async () => {
+                    await api('admin/admin_reset_password.php', { userId: uid, newPassword: document.getElementById('new-password').value });
+                    alert('Heslo změněno');
+                };
+            };
+        }
+
+        async function loadMappings(uid, role) {
+            const list = document.getElementById('mappings-list');
+            list.innerHTML = 'Načítám...';
+            const data = await api('admin/admin_get_mappings.php', { userId: uid, userRole: role });
+            const targets = role === 'technik' ? data.all_consultants : data.all_technicians;
+            list.innerHTML = '';
+            targets.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-2 p-2 border-2 border-black rounded';
+                div.innerHTML = `<input type="checkbox" value="${t.id}" ${data.mapped_ids.includes(t.id)?'checked':''} class="w-5 h-5"> <b>${t.first_name} ${t.last_name}</b>`;
+                list.appendChild(div);
+            });
+            
+            document.getElementById('save-mappings-btn').onclick = async () => {
+                const ids = Array.from(list.querySelectorAll('input:checked')).map(cb => cb.value);
+                await api('admin/admin_save_mappings.php', { userId: uid, userRole: role, mappedIds: ids });
+                alert('Uloženo');
+            };
+        }
+        
+        document.getElementById('add-guide-form').onsubmit = async (e) => {
+            e.preventDefault();
+            await api('admin/admin-add-guide.php', {
+                title: document.getElementById('guide-title').value,
+                category: document.getElementById('guide-category').value,
+                url: document.getElementById('guide-url').value
+            });
+            alert('Návod přidán'); e.target.reset();
+        };
+    </script>
+</body>
+</html>

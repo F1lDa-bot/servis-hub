@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot Knowledge Base - Admin Studio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/easymde/dist/easymde.min.css">
+    <script src="https://unpkg.com/easymde/dist/easymde.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        :root {
+            --bg-page: #fffdf5;
+            --text-main: #1a1a1a;
+            --accent-yellow: #ffda47;
+            --accent-blue: #3b82f6;
+            --accent-red: #ff6b6b;
+            --accent-green: #22c55e;
+            --border-width: 2px;
+            --border-black: #1a1a1a;
+            --shadow-hard: 4px 4px 0px 0px #1a1a1a;
+            --shadow-hover: 6px 6px 0px 0px #1a1a1a;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            background-image: radial-gradient(#dbeafe 2px, transparent 2px);
+            background-size: 24px 24px;
+        }
+
+        h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .font-mono { font-family: 'Space Mono', monospace; }
+
+        .neo-btn {
+            border: var(--border-width) solid var(--border-black);
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 8px 16px;
+            background: white;
+            box-shadow: var(--shadow-hard);
+            transition: all 0.2s;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+        .neo-btn:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hover); }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px 0px var(--border-black); }
+        
+        .neo-btn-primary { background-color: var(--accent-blue); color: white; }
+        .neo-btn-success { background-color: var(--accent-green); color: white; }
+        .neo-btn-danger { background-color: var(--accent-red); color: white; }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: white;
+            border-right: var(--border-width) solid var(--border-black);
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+            box-shadow: 4px 0px 0px 0px rgba(0,0,0,0.05);
+            height: 100vh;
+        }
+
+        .file-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            border-bottom: 1px solid #eee;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .file-item:hover { background-color: #f3f4f6; padding-left: 20px; }
+        .file-item.active { 
+            background-color: var(--accent-yellow); 
+            font-weight: 700;
+            border-top: 2px solid var(--border-black);
+            border-bottom: 2px solid var(--border-black);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .main-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            height: var(--header-height);
+            background-color: white;
+            backdrop-filter: blur(10px);
+            border-bottom: var(--border-width) solid var(--border-black);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .mode-switcher {
+            display: flex;
+            background: #fff;
+            border: 2px solid var(--border-black);
+            border-radius: 99px;
+            padding: 4px;
+            box-shadow: 2px 2px 0px 0px rgba(0,0,0,0.1);
+        }
+        .mode-btn {
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+        .mode-btn.active {
+            background-color: var(--accent-blue);
+            color: white;
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .EasyMDEContainer {
+            background: transparent;
+            border: none;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - var(--header-height)); 
+            padding: 20px; 
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .editor-toolbar {
+            background-color: #fff !important;
+            border: 2px solid var(--border-black) !important;
+            border-bottom: none !important;
+            border-radius: 16px 16px 0 0 !important;
+            box-shadow: 4px 4px 0px 0px rgba(0,0,0,0.1);
+            z-index: 5;
+            opacity: 1 !important;
+            flex-shrink: 0;
+        }
+        .editor-toolbar button:hover { background: #f3f4f6; border-color: black; }
+        .editor-toolbar button.active { background: var(--accent-yellow); }
+
+        .CodeMirror {
+            border: 2px solid var(--border-black) !important;
+            border-radius: 0 0 16px 16px !important;
+            font-family: 'Space Mono', monospace !important;
+            font-size: 15px !important;
+            line-height: 1.6 !important;
+            background-color: #ffffff !important;
+            box-shadow: var(--shadow-hard) !important;
+            
+            height: 100% !important; 
+            flex: 1;
+        }
+        
+        .CodeMirror-scroll {
+            padding: 20px !important;
+            padding-bottom: 90vh !important; 
+            margin-bottom: 0 !important;
+            min-height: 100%;
+        }
+        
+        .CodeMirror-sizer {
+            margin-bottom: 0 !important; 
+        }
+
+        #preview-panel {
+            background-color: white;
+            border: 2px solid var(--border-black);
+            border-radius: 16px;
+            box-shadow: var(--shadow-hard);
+            margin: 20px;
+            padding: 40px;
+            overflow-y: auto;
+            flex: 1;
+            padding-bottom: 90vh;
+            display: none; 
+        }
+
+        #preview-content h1 { font-family: 'Space Grotesk'; font-weight: 800; font-size: 2.5em; border-bottom: 3px solid var(--accent-yellow); margin-bottom: 0.5em; }
+        #preview-content h2 { font-family: 'Space Grotesk'; font-weight: 700; font-size: 1.8em; margin-top: 1em; }
+        #preview-content p { margin-bottom: 1em; line-height: 1.6; }
+        #preview-content ul { list-style-type: disc; padding-left: 20px; margin-bottom: 1em; }
+        #preview-content code { background: #f3f4f6; border: 1px solid #ddd; padding: 2px 6px; border-radius: 4px; font-family: 'Space Mono'; color: #d02e2e; }
+        #preview-content pre { background: #1a1a1a; color: white; padding: 15px; border-radius: 8px; margin-bottom: 1em; overflow-x: auto; }
+
+        .neo-input {
+            border: 2px solid var(--border-black);
+            padding: 8px 12px;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.2s;
+            font-family: 'Space Grotesk', monospace;
+            width: 100%;
+        }
+        .neo-input:focus { box-shadow: 4px 4px 0px 0px var(--accent-blue); }
+    </style>
+</head>
+<body class="flex h-screen w-screen overflow-hidden">
+
+    <aside class="sidebar shrink-0">
+        <div class="h-[70px] flex items-center px-6 border-b-2 border-black bg-white shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 border-2 border-black rounded shadow-[2px_2px_0_0_black] flex items-center justify-center text-white">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                </div>
+                <span class="font-display font-bold text-lg uppercase tracking-tight">EDITOR</span>
+            </div>
+        </div>
+        
+        <div class="p-6 pb-2 shrink-0">
+            <button id="new-file-btn" class="neo-btn w-full justify-center bg-white hover:bg-gray-50">
+                <span class="text-green-600 font-bold text-lg">+</span> Nový soubor
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-0 py-2" id="file-list-container">
+            <h3 class="px-6 text-xs font-bold text-gray-500 uppercase mb-2 tracking-widest">Soubory (.md)</h3>
+            <div id="file-list" class="flex flex-col">
+                <div class="text-center text-gray-400 text-sm mt-8 font-display">Načítám...</div>
+            </div>
+        </div>
+
+        <div class="p-6 border-t-2 border-black bg-gray-50 shrink-0">
+            <a href="ucet.html" class="flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-black transition-colors group">
+                <span class="w-6 h-6 rounded-full border-2 border-gray-400 group-hover:border-black flex items-center justify-center">&larr;</span>
+                Zpět do Hubu
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-stage">
+        
+        <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center z-0">
+            <div class="w-24 h-24 bg-white border-2 border-black rounded-full flex items-center justify-center shadow-[6px_6px_0_0_black] mb-6 animate-bounce">
+                <svg class="w-10 h-10 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+            </div>
+            <h2 class="text-3xl font-display font-bold uppercase mb-2">Vyberte soubor</h2>
+            <p class="font-mono text-gray-500 bg-white px-2 border border-black shadow-[2px_2px_0_0_#ccc]">nebo vytvořte nový vlevo</p>
+        </div>
+
+        <header id="editor-header" class="toolbar hidden">
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-blue-500 border border-black shadow-[1px_1px_0_0_black]"></div>
+                    <span id="current-filename" class="font-mono font-bold text-lg border-b-2 border-yellow-300">filename.md</span>
+                </div>
+                
+                <div class="mode-switcher">
+                    <button id="tab-edit" class="mode-btn active" onclick="switchTab('edit')">Editace</button>
+                    <button id="tab-preview" class="mode-btn" onclick="switchTab('preview')">Náhled</button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <span id="save-status" class="hidden text-xs font-bold bg-green-100 text-green-700 px-2 py-1 rounded border border-green-500">ULOŽENO!</span>
+                <button id="save-btn" class="neo-btn neo-btn-success shadow-[3px_3px_0_0_rgba(0,0,0,0.2)]">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+                    ULOŽIT
+                </button>
+            </div>
+        </header>
+
+        <div id="workspace-container" class="hidden flex-1 relative overflow-hidden flex flex-col">
+            <div id="editor-wrapper" class="absolute inset-0 z-10 p-0 flex flex-col">
+                <textarea id="file-content"></textarea>
+            </div>
+            <div id="preview-panel">
+                <div id="preview-content" class="max-w-4xl mx-auto"></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-yellow-100/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-black shadow-[8px_8px_0_0_black] rounded-xl p-8 max-w-sm w-full transform rotate-1">
+            <div class="absolute -top-3 -right-3 w-8 h-8 bg-red-500 border-2 border-black rounded-full text-white flex items-center justify-center font-bold cursor-pointer hover:scale-110 transition-transform" onclick="closeModalDirect()">X</div>
+            <h3 id="modal-title" class="text-2xl font-display font-bold mb-4 uppercase text-black border-b-4 border-yellow-300 inline-block"></h3>
+            <p id="modal-msg" class="text-gray-600 font-medium mb-6"></p>
+            <input type="text" id="modal-input" class="w-full neo-input mb-6 hidden" autocomplete="off">
+            <div id="modal-actions" class="flex justify-end gap-3 pt-4 border-t-2 border-gray-100"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'api/system/file-handler.php'; 
+        
+        const els = {
+            fileList: document.getElementById('file-list'),
+            emptyState: document.getElementById('empty-state'),
+            header: document.getElementById('editor-header'),
+            workspace: document.getElementById('workspace-container'),
+            editorWrapper: document.getElementById('editor-wrapper'),
+            previewPanel: document.getElementById('preview-panel'),
+            previewContent: document.getElementById('preview-content'),
+            filename: document.getElementById('current-filename'),
+            saveBtn: document.getElementById('save-btn'),
+            saveStatus: document.getElementById('save-status'),
+            newFileBtn: document.getElementById('new-file-btn'),
+            tabEdit: document.getElementById('tab-edit'),
+            tabPreview: document.getElementById('tab-preview'),
+            overlay: document.getElementById('modal-overlay')
+        };
+
+        let activeFile = null;
+        let easyMDE = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFiles();
+            els.newFileBtn.addEventListener('click', createNewFile);
+            els.saveBtn.addEventListener('click', saveFile);
+        });
+
+        function createEditorInstance() {
+            return new EasyMDE({
+                element: document.getElementById('file-content'),
+                spellChecker: false,
+                autosave: { enabled: false },
+                status: false,
+                toolbar: ["bold", "italic", "heading", "|", "quote", "unordered-list", "ordered-list", "|", "link", "table", "|", "code", "guide"], 
+                placeholder: "Začněte psát...",
+            });
+        }
+
+        async function openFile(file) {
+            const data = await apiCall({ method: 'GET', file: file });
+            if (data) {
+                activeFile = file;
+                els.filename.textContent = file;
+                
+                els.emptyState.classList.add('hidden');
+                els.header.classList.remove('hidden');
+                els.header.classList.add('flex');
+                els.workspace.classList.remove('hidden');
+                els.workspace.classList.add('flex');
+                
+                if (easyMDE) {
+                    easyMDE.toTextArea();
+                    easyMDE = null;
+                }
+                easyMDE = createEditorInstance();
+                easyMDE.value(data.content);
+                
+                switchTab('edit');
+                loadFiles(); 
+            }
+        }
+
+        window.switchTab = function(mode) {
+            if (mode === 'edit') {
+                els.tabEdit.classList.add('active');
+                els.tabPreview.classList.remove('active');
+                els.editorWrapper.style.zIndex = "10";
+                els.editorWrapper.style.visibility = "visible";
+                els.previewPanel.style.display = "none";
+                if(easyMDE) setTimeout(() => easyMDE.codemirror.refresh(), 10);
+            } else {
+                els.tabEdit.classList.remove('active');
+                els.tabPreview.classList.add('active');
+                
+                const markdownText = easyMDE ? easyMDE.value() : '';
+                els.previewContent.innerHTML = marked.parse(markdownText);
+                
+                els.editorWrapper.style.zIndex = "0";
+                els.editorWrapper.style.visibility = "hidden";
+                els.previewPanel.style.display = "block";
+            }
+        }
+
+        async function apiCall(params) {
+            try {
+                let url = API_URL;
+                let options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params) };
+                
+                if (params.method === 'GET') {
+                    
+    params._t = new Date().getTime(); 
+    
+    const query = new URLSearchParams(params).toString();
+    url += `?${query}`;
+    options = { method: 'GET' };
+}
+
+                const res = await fetch(url, options);
+                const text = await res.text();
+                try {
+                    const json = JSON.parse(text);
+                    if (!res.ok) throw new Error(json.message || 'Chyba serveru');
+                    return json;
+                } catch (e) {
+                    console.error("Server error:", text);
+                    throw new Error("Neplatná odpověď serveru.");
+                }
+            } catch (err) {
+                showModal("Chyba", err.message, "alert");
+                return null;
+            }
+        }
+
+        async function loadFiles() {
+            const data = await apiCall({ method: 'GET' });
+            els.fileList.innerHTML = '';
+            
+            if (data && data.files) {
+                data.files.forEach(file => {
+                    const div = document.createElement('div');
+                    div.className = `file-item group ${activeFile === file ? 'active' : ''}`;
+                    div.innerHTML = `
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            <span class="text-xl">📄</span>
+                            <span class="truncate font-mono text-sm">${file}</span>
+                        </div>
+                        <button onclick="deleteFile(event, '${file}')" class="opacity-0 group-hover:opacity-100 hover:bg-red-100 text-red-500 p-1 rounded transition-all transform hover:scale-110" title="Smazat">
+                            🗑️
+                        </button>
+                    `;
+                    div.onclick = (e) => {
+                        if(!e.target.closest('button')) openFile(file);
+                    };
+                    els.fileList.appendChild(div);
+                });
+            }
+        }
+
+        async function saveFile() {
+            if (!activeFile || !easyMDE) return;
+            const content = easyMDE.value();
+            const res = await apiCall({ action: 'save', file: activeFile, content: content });
+            if (res) {
+                els.saveStatus.classList.remove('hidden');
+                setTimeout(() => els.saveStatus.classList.add('hidden'), 2000);
+            }
+        }
+
+        async function createNewFile() {
+            const name = await showModal("Nový soubor", "Zadejte název souboru:", "prompt");
+            if (!name) return;
+            
+            let cleanName = name.trim().replace(/\s+/g, '_').toLowerCase();
+            if (!cleanName.endsWith('.md')) cleanName += '.md';
+            
+            const res = await apiCall({ action: 'create', file: cleanName });
+            if (res) {
+                await loadFiles();
+                openFile(cleanName);
+            }
+        }
+
+        window.deleteFile = async function(e, file) {
+            e.stopPropagation();
+            const confirm = await showModal("Smazat soubor?", `Opravdu chcete smazat ${file}?`, "confirm");
+            if (confirm) {
+                const res = await apiCall({ action: 'delete', file: file });
+                if (res) {
+                    if (activeFile === file) {
+                        activeFile = null;
+                        if(easyMDE) { easyMDE.toTextArea(); easyMDE = null; }
+                        els.emptyState.classList.remove('hidden');
+                        els.header.classList.add('hidden');
+                        els.workspace.classList.add('hidden');
+                    }
+                    loadFiles();
+                }
+            }
+        }
+
+        let modalResolve = null;
+        window.closeModalDirect = function() {
+            if(modalResolve) modalResolve(null);
+            els.overlay.classList.add('hidden');
+        }
+
+        function showModal(title, msg, type) {
+            return new Promise(resolve => {
+                modalResolve = resolve;
+                const mTitle = document.getElementById('modal-title');
+                const mMsg = document.getElementById('modal-msg');
+                const mInput = document.getElementById('modal-input');
+                const mActions = document.getElementById('modal-actions');
+                
+                mTitle.textContent = title;
+                mMsg.textContent = msg;
+                mActions.innerHTML = '';
+                mInput.value = '';
+                
+                if (type === 'prompt') {
+                    mInput.classList.remove('hidden');
+                    setTimeout(() => mInput.focus(), 100);
+                } else {
+                    mInput.classList.add('hidden');
+                }
+
+                const close = (val) => { els.overlay.classList.add('hidden'); resolve(val); };
+
+                if (type === 'alert') {
+                    const btn = document.createElement('button');
+                    btn.className = "neo-btn neo-btn-primary";
+                    btn.textContent = "OK";
+                    btn.onclick = () => close(true);
+                    mActions.appendChild(btn);
+                } else {
+                    const btnCancel = document.createElement('button');
+                    btnCancel.className = "neo-btn text-gray-500 hover:bg-gray-100 border-gray-300 shadow-none";
+                    btnCancel.textContent = "Zrušit";
+                    btnCancel.onclick = () => close(null);
+                    const btnOk = document.createElement('button');
+                    btnOk.className = type === 'confirm' ? "neo-btn neo-btn-danger" : "neo-btn neo-btn-success";
+                    btnOk.textContent = type === 'confirm' ? "Smazat" : "Vytvořit";
+                    btnOk.onclick = () => close(type === 'prompt' ? mInput.value : true);
+                    mActions.appendChild(btnCancel);
+                    mActions.appendChild(btnOk);
+                }
+                els.overlay.classList.remove('hidden');
+            });
+        }
+    </script>
+</body>
+</html>		

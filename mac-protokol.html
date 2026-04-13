@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iWant Diagnostika - MacBook</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f4f4; 
+            --text-color: #171717;
+            --text-secondary: #666666;
+            --iwant-magenta: #c02485; 
+            --iwant-green: #2ecc71; 
+            --iwant-dark: #171717; 
+            --apple-orange: #f39c12;
+            --apple-red: #e74c3c;
+            --border-color: #e5e5ea;
+            --box-bg: #ffffff;
+        }
+
+        @page { size: A4 portrait; margin: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 0;
+            margin: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .admin-panel {
+            position: fixed; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px;
+            z-index: 100; background: rgba(255, 255, 255, 0.9); padding: 15px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            margin-bottom: 40px;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .report-header {
+            grid-column: 1 / -1; 
+            background: var(--box-bg);
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .left-col {
+            background: var(--box-bg); padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .right-col { align-self: start; position: sticky; top: 20px; }
+
+        .mac-svg { width: 70px; height: 50px; margin-bottom: 15px; stroke: var(--iwant-magenta); }
+        
+        input, select {
+            background: transparent; border: 1px solid transparent; color: var(--text-color);
+            text-align: center; outline: none; width: 100%; transition: border-bottom 0.3s; font-family: inherit;
+        }
+        input:focus, select:focus { border-bottom: 1px solid var(--iwant-magenta); }
+        
+        .edit-input { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+        .sub-input { font-size: 15px; color: var(--text-secondary); margin-bottom: 5px; border-bottom: 1px dashed #ccc;}
+        .sn-input { font-size: 14px; color: var(--text-secondary); text-transform: uppercase; margin-top: 10px;}
+
+        .param-group { display: flex; align-items: baseline; gap: 5px; }
+        .param-label { font-size: 13px; color: var(--text-secondary); text-transform: uppercase; font-weight: bold; }
+
+        .condition-group { display: flex; justify-content: center; gap: 15px; margin: 15px 0; }
+        .cond-btn { padding: 8px 15px; border: 2px solid #eee; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: 0.2s; color: var(--text-secondary); }
+        .cond-btn.active { border-color: var(--iwant-magenta); color: var(--iwant-magenta); background: rgba(192, 36, 133, 0.05); }
+        .cond-desc { font-size: 12px; color: var(--text-secondary); margin-top: 5px; min-height: 15px;}
+
+        #barcode-container { margin-top: 15px; display: flex; justify-content: center; min-height: 50px; }
+        #barcode { max-width: 200px; height: auto; display: none; }
+
+        .timestamp { color: var(--text-secondary); font-size: 13px; text-align: center; margin-top: 15px; }
+
+        .test-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f2f2f7; }
+        .test-row.battery-row { flex-wrap: wrap; }
+        
+        .status-select { display: flex; gap: 8px; margin-right: 12px; }
+        .status-btn {
+            width: 26px; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: bold; opacity: 0.2; color: white; cursor: pointer; transition: 0.2s;
+        }
+        .status-btn.active { opacity: 1; transform: scale(1.1); box-shadow: 0 2px 5px rgba(0,0,0,0.2);}
+        .btn-ok { background: var(--iwant-green); }
+        .btn-warn { background: var(--apple-orange); }
+        .btn-fail { background: var(--apple-red); }
+
+        .detail-input { background: #f9f9f9; border: 1px solid #eee; color: var(--text-color); font-size: 12px; padding: 4px 6px; border-radius: 4px; text-align: center; }
+        .generic-input { width: 150px; text-align: left; padding-left: 8px;}
+        .battery-input { width: 40px; }
+
+        .export-section { display: none; margin-bottom: 25px; }
+        .section-title { font-size: 14px; font-weight: bold; margin-bottom: 12px; text-transform: uppercase; border-bottom: 1px solid #eee; padding-bottom: 5px;}
+        .title-fail { color: var(--apple-red); }
+        .title-warn { color: var(--apple-orange); }
+        .title-ok { color: var(--iwant-green); }
+
+        .finance-box { background: var(--box-bg); border-radius: 8px; padding: 25px; border: 2px solid var(--iwant-magenta); box-shadow: 0 4px 15px rgba(192, 36, 133, 0.1);}
+        .finance-title { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 20px; color: var(--iwant-dark); text-transform: uppercase;}
+        .finance-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; font-size: 14px; }
+        .finance-input { width: 110px; text-align: right; background: white; border: 1px solid #ccc; padding: 6px; border-radius: 4px; font-weight: bold; color: var(--iwant-dark);}
+        .finance-input:focus { border-color: var(--iwant-magenta); }
+        
+        .savings-box { background: rgba(46, 204, 113, 0.1); border: 2px dashed var(--iwant-green); border-radius: 8px; padding: 15px; text-align: center; margin: 20px 0; }
+        .savings-label { font-size: 14px; color: var(--iwant-dark); font-weight: bold; text-transform: uppercase;}
+        .savings-value { font-size: 28px; color: var(--iwant-green); font-weight: bold; margin-top: 5px;}
+        
+        .finance-total { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; font-weight: normal; font-size: 16px; color: var(--text-secondary);}
+        .net-value { font-size: 20px; font-weight: bold; color: var(--iwant-dark); }
+
+        .ai-tip-box { display: none; background: rgba(192, 36, 133, 0.05); color: #333; padding: 15px; border-radius: 4px; font-size: 14px; margin-bottom: 20px; border-left: 4px solid var(--iwant-magenta); line-height: 1.5;}
+        .fomo-box { display: none; background: #fff2f2; color: #c40000; padding: 12px; border-radius: 4px; font-size: 13px; margin-bottom: 15px; border-left: 4px solid var(--apple-red); line-height: 1.4;}
+
+        .summary-box { background: rgba(46, 204, 113, 0.05); color: #333; padding: 15px; border-radius: 4px; font-size: 14px; margin-bottom: 20px; border-left: 4px solid var(--iwant-green); line-height: 1.5;}
+
+        .btn-main { padding: 12px 20px; border-radius: 4px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; min-width: 150px; text-transform: uppercase; letter-spacing: 0.5px;}
+        .btn-print { background: var(--iwant-magenta); color: white; }
+        .btn-print:hover { background: #a01d6f; }
+
+        @media screen and (max-width: 950px) {
+            .main-wrapper { grid-template-columns: 1fr; }
+            .report-header { grid-column: 1; }
+            .right-col { position: static; }
+            .admin-panel { position: static; flex-direction: row; justify-content: center; background: transparent; box-shadow: none; padding: 0; margin-bottom: 20px; flex-wrap: wrap;}
+        }
+
+        @media print {
+            body { background: white; color: black; padding: 15mm; box-sizing: border-box; }
+            .admin-panel, .status-select, #diagnostics-list, .cond-btn:not(.active), .remove-test { display: none !important; }
+            
+            .main-wrapper { display: block; padding: 0; margin: 0; width: 100%; max-width: 100%; }
+            .report-header { box-shadow: none; border-radius: 0; padding: 0 0 10px 0; margin-bottom: 15px; border-bottom: 2px solid #f0f0f0; }
+            .edit-input { font-size: 20px; margin-bottom: 4px; }
+            .sub-input { font-size: 14px; border: none; } 
+            
+            .mac-svg { width: 50px; height: 35px; margin-bottom: 10px; }
+            #barcode { height: 30px; }
+            #barcode-container { margin-top: 5px; min-height: 30px; }
+            
+            .left-col { box-shadow: none; padding: 0; margin-bottom: 30px; }
+            
+            .right-col { 
+                position: static; 
+                margin-top: 0; 
+                break-before: page; 
+                padding-top: 20px;
+            }
+            
+            .finance-input { border: none; background: transparent; padding: 0; text-align: right; font-size: 14px;}
+            .export-section { display: block !important; margin-bottom: 15px; } 
+            .section-title { font-size: 14px; margin-bottom: 8px;}
+            .finance-box { background: white; border: 2px solid #ccc; break-inside: avoid; padding: 20px;}
+
+            .ai-tip-box { display: block !important; background: #f9f9f9 !important; border-left: 4px solid #666 !important; color: black !important; padding: 15px; margin-bottom: 20px; font-size: 14px; }
+            .fomo-box { display: block !important; background: #fff5f5 !important; border-left: 4px solid #ff3b30 !important; color: black !important; padding: 12px; margin-bottom: 15px; font-size: 13px; }
+            .summary-box { display: block !important; background: #f9f9f9 !important; border-left: 4px solid #28a745 !important; color: black !important; padding: 15px; margin-bottom: 20px; font-size: 14px; }
+            
+            .test-row-print { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; } 
+            .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+            
+            .condition-group { display: block; text-align: center; margin: 10px 0; }
+            .cond-btn.active { border: none; background: transparent; font-size: 16px; font-weight: bold; color: black; padding: 0; }
+            .cond-btn.active::before { content: "Vizuální stav zařízení: "; font-weight: normal; color: #666; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-panel">
+    <button class="btn-main btn-print" onclick="prepareAndPrint()">Tisk protokolu (2x A4)</button>
+    <div style="display:flex; gap:10px;">
+        <button class="btn-main" id="btn-save" onclick="saveToLocalStorage()" style="background:#3498db;color:#fff; min-width: auto;">Uložit</button>
+        <button class="btn-main" id="btn-load" onclick="initState()" style="background:#27ae60;color:#fff; min-width: auto;">Načíst</button>
+        <button class="btn-main" id="btn-clear" onclick="clearLocalStorage()" style="background:#c0392b;color:#fff; min-width: auto;">Vymazat</button>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <button class="btn-main" id="btn-add-test" onclick="promptAddTest()" style="background:#f39c12;color:#fff; min-width: auto; flex:1;">Přidat test</button>
+        <button class="btn-main" id="btn-undo" onclick="undo()" disabled style="background:#95a5a6;color:#fff; min-width: auto;">Undo</button>
+        <button class="btn-main" id="btn-redo" onclick="redo()" disabled style="background:#95a5a6;color:#fff; min-width: auto;">Redo</button>
+    </div>
+</div>
+
+<div class="main-wrapper">
+    
+    <div class="report-header">
+        <svg class="mac-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M2 18h20"></path>
+            <path d="M11 22h2"></path>
+        </svg>
+        
+        <input type="text" class="edit-input" placeholder="Zadejte název zařízení ručně...">
+        
+        <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 5px; flex-wrap: wrap;">
+            <select id="chip-select" class="sub-input" style="width: 350px; text-align-last: center; padding: 4px; font-weight: bold;">
+    <option value="" disabled selected>Vyberte přesný model pro analýzu...</option>
+    
+    <optgroup label="MacBook Air (13″ / 15″)">
+        <option value="air_m1">MacBook Air 13″ (M1)</option>
+        <option value="air_m2">MacBook Air 13″ / 15″ (M2)</option>
+        <option value="air_m3">MacBook Air 13″ / 15″ (M3)</option>
+        <option value="air_m4">MacBook Air 13″ / 15″ (M4)</option>
+        <option value="air_intel">MacBook Air (Intel)</option>
+    </optgroup>
+
+    <optgroup label="MacBook Pro 14″ / 16″ (High-End)">
+        <option value="pro_m1_pro_max">MacBook Pro 14″ / 16″ (M1 Pro / Max)</option>
+        <option value="pro_m2_pro_max">MacBook Pro 14″ / 16″ (M2 Pro / Max)</option>
+        <option value="pro_m3_pro_max">MacBook Pro 14″ / 16″ (M3 Pro / Max)</option>
+        <option value="pro_m4_pro_max">MacBook Pro 14″ / 16″ (M4 Pro / Max)</option>
+    </optgroup>
+
+    <optgroup label="Starší MacBook Pro (13″ / 15″ / 16″ Intel)">
+        <option value="pro_m1_13">MacBook Pro 13″ (M1)</option>
+        <option value="pro_m2_13">MacBook Pro 13″ (M2)</option>
+        <option value="pro_intel">MacBook Pro (Intel)</option>
+    </optgroup>
+
+    <optgroup label="Ostatní">
+        <option value="neo">MacBook Neo (A18 Pro)</option>
+    </optgroup>
+</select>
+            
+            <div class="param-group">
+                <span class="param-label">RAM:</span>
+                <input type="text" class="sub-input" style="width: 70px; text-align: center;" placeholder="např. 16GB">
+            </div>
+
+            <div class="param-group">
+                <span class="param-label">Úložiště:</span>
+                <input type="text" class="sub-input" style="width: 80px; text-align: center;" placeholder="např. 512GB">
+            </div>
+        </div>
+
+        <div class="condition-group">
+            <div class="cond-btn" data-val="A" onclick="setCondition(this, 'Zařízení nevykazuje žádné poškození, kromě spodní strany, kde mohou být drobné oděrky nebo vlásečnicové škrábance nepatrné na dotyk. V případě obtisknuté antireflexní vrstvy, která již nejde uplatnit na záruku, jsou na displeji viditelné stopy pouze od mezerníku.')">Kategorie A</div>
+            <div class="cond-btn" data-val="B" onclick="setCondition(this, 'Na zařízení se nachází vlásečnicové škrábance nepatrné na dotyk či oděrky, které opticky nezhoršují vzhled přístroje. V případě obtisknuté antireflexní vrstvy, která již nejde uplatnit na záruku, jsou na displeji viditelné stopy od více kláves. Gravírování + barevné nesrovnalosti/stopy od užívání ochranného pouzdra.')">Kategorie B</div>
+            <div class="cond-btn" data-val="C" onclick="setCondition(this, 'Škrábance, oděrky či rýhy patrné na dotyk. Barevné nesrovnalosti - vzniklé, nošením pouzdra či po samolepkách (ty musí být před výkupem vždy odstraněny). Zařízení má lehce ohnuté či oťukané rohy. V případě obtisknuté antireflexní vrstvy, která již nejde uplatnit na záruku, je poškozená pouze část mimo zobrazovací plochu (černý rám).')">Kategorie C</div>
+            <div class="cond-btn" data-val="D" onclick="setCondition(this, 'Na zařízení se nachází praskliny, promáčkliny, vadný displej (problikává, vadné pixely), či jiné mechanické poškození: plosky po pádu, vrypy, výrazně ohnuté rohy, chybějící nožičky, či nafouknutá baterie zdeformovala kryt. Vstupy, konektory nebo větrání nesou známky vniku kapaliny (oxidace) – na zasažených místech se tak nachází bílozelený povlak. Zařízení je ohnuté – zkontrolujte na rovné ploše ze všech stran. V případě obtisknuté antireflexní vrstvy, která již nejde uplatnit na záruku, je poškozená zobrazovací část.')">Kategorie D</div>
+        </div>
+        <div id="cond-text" class="cond-desc"></div>
+        
+        <input type="text" id="sn-field" class="edit-input sn-input" placeholder="Sériové číslo" oninput="generateBarcode(); validateInputs();">
+        <div id="sn-error" style="color:#e74c3c; font-size:12px; margin-top: 4px; min-height: 16px;"></div>
+        <div id="barcode-container"><svg id="barcode"></svg></div>
+        <div class="timestamp" id="date-box"></div>
+    </div>
+
+    <div class="left-col">
+        <h3 style="margin-top:0; color: var(--text-secondary); text-transform: uppercase; font-size: 14px;">Výsledek diagnostiky</h3>
+        <div id="diagnostics-list"></div>
+
+        <div id="export-area">
+            <div id="section-fail" class="export-section">
+                <div class="section-title title-fail">✘ CHYBY A ZÁVADY</div>
+                <div class="section-content"></div>
+            </div>
+            <div id="section-warn" class="export-section">
+                <div class="section-title title-warn">? UPOZORNĚNÍ</div>
+                <div class="section-content"></div>
+            </div>
+            <div id="section-ok" class="export-section">
+                <div class="section-title title-ok">✔ V POŘÁDKU</div>
+                <div class="section-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-col">
+        <div id="diagnostic-summary" class="summary-box"></div>
+        
+        <div class="finance-box">
+            <div class="finance-title">NÁVRH ŘEŠENÍ: Přechod na nový Mac</div>
+            
+            <div id="ai-tip" class="ai-tip-box"></div>
+            <div id="fomo-tip" class="fomo-box"></div>
+            
+            <div class="finance-row" style="margin-bottom: 20px; align-items: center;">
+                <span style="font-weight: bold; font-size: 16px; white-space: nowrap;">Doporučujeme:</span>
+                <div contenteditable="true" id="rec-model" style="flex: 1; margin-left: 20px; text-align: right; border-bottom: 2px solid var(--iwant-magenta); color: var(--iwant-magenta); font-size: 16px; font-weight: bold; outline: none; word-wrap: break-word; min-height: 22px;"></div>
+            </div>
+            
+            <div class="finance-row">
+                <span>1. Cena nového zařízení:</span>
+                <div><input type="number" id="price-new" class="finance-input calc-trigger" placeholder="0"> Kč</div>
+            </div>
+
+            <div class="finance-row" style="color: var(--text-secondary);">
+                <span>2. Odhad výkupu vašeho Macu:</span>
+                <div>- <input type="number" id="price-buyback" class="finance-input calc-trigger" placeholder="0"> Kč</div>
+            </div>
+
+            <div class="finance-row" style="color: var(--text-secondary);">
+                <span>3. Speciální Trade-in Bonus:</span>
+                <div>- <input type="number" id="price-bonus" class="finance-input calc-trigger" placeholder="0"> Kč</div>
+            </div>
+
+            <div class="finance-row" style="color: var(--apple-red);">
+                <span>4. Cena nutné opravy:</span>
+                <div><input type="number" id="price-repair" class="finance-input" style="color: var(--apple-red);" placeholder="0"> Kč</div>
+            </div>
+
+            <div class="finance-row" style="color: #d35400;">
+                <span>5. Budoucí investice:</span>
+                <div><input type="number" id="price-future" class="finance-input" style="color: #d35400;" placeholder="0"> Kč</div>
+            </div>
+
+            <div class="savings-box">
+                <div class="savings-label">Vaše celková úspora</div>
+                <div class="savings-value" id="price-savings">0 Kč</div>
+            </div>
+
+            <div class="finance-total">
+                <span>Konečná cena k doplacení:</span>
+                <span class="net-value" id="price-net">0 Kč</span>
+            </div>
+        </div>
+
+        <p style="text-align: center; color: #8e8e93; font-size: 11px; margin-top: 15px;">iWant • servisní protokol • www.iwant.cz/servis</p>
+    </div>
+
+</div>
+
+<script>
+    const defaultTests = [
+        { name: "Paměť" },
+        { name: "Klávesnice" },
+        { name: "Trackpad" },
+        { name: "Základní deska" },
+        { name: "Porty a konektory" },
+        { name: "Kamera" },
+        { name: "Displej" },
+        { name: "Systém - software" },
+        { name: "Baterie", isBattery: true, cap: "100", cyc: "0" },
+        { name: "Wi-Fi a Bluetooth" },
+        { name: "Touch ID" },
+        { name: "Senzor okolního světla" }
+    ];
+
+    let tests = [];
+    let testState = {};
+    let history = [];
+    let historyIndex = -1;
+
+    const smartData = {
+        // --- INTEL A M1 MODELY -> MacBook NEO ---
+        'air_intel': { 
+            rec: "MacBook NEO", 
+            bonus: 0, 
+            perf: "Přechod z Intelu na nový MacBook NEO je obrovský skok. Získáte naprosto tichý chod a výdrž baterie, která reálně zvládne celý den.", 
+            fomo: "Váš model je poslední generací s Intelem. Využijte jeho aktuální hodnotu jako protiúčet, dokud je o tyto stroje na trhu zájem." 
+        },
+        'pro_intel': { 
+            rec: "MacBook NEO", 
+            bonus: 0, 
+            perf: "Zbavte se hučení větráků a přehřívání. MacBook NEO nabízí násobně vyšší výkon při zlomkové spotřebě a moderní tělo.", 
+            fomo: "Profesionální Intel stroje ztrácejí hodnotu nejrychleji. Právě teď je ideální čas na upgrade s maximálním výkupním bonusem." 
+        },
+        'air_m1': { 
+            rec: "MacBook Air 13″ / 15″ (M5)", 
+            bonus: 0, 
+            perf: "Upgrade na M5 vám zajistí bleskový chod Neural Enginu a vyšší propustnost pro bezproblémový multitasking v dalších letech.", 
+            fomo: "M1 je stále legenda, ale jeho výkupní cena začne s příchodem nových systémů klesat. Vyměňte ho včas." 
+        },
+        'pro_m1_13': { 
+            rec: "MacBook Air 13″ / 15″ (M5)", 
+            bonus: 0, 
+            perf: "Upgrade na M5 vám zajistí bleskový chod Neural Enginu a vyšší propustnost pro bezproblémový multitasking v dalších letech.", 
+            fomo: "Design s Touch Barem ustupuje do pozadí. Vyměňte jej za moderní konstrukci, dokud má váš stroj solidní hodnotu." 
+        },
+
+        // --- AIR (M2, M3, M4) a PRO 13" (M2) -> MacBook Air M5 ---
+        'air_m2': { 
+            rec: "MacBook Air 13″ / 15″ (M5)", 
+            bonus: 2500, 
+            perf: "Upgrade na M5 vám zajistí bleskový chod Neural Enginu a vyšší propustnost pro bezproblémový multitasking v dalších letech.", 
+            fomo: "Váš M2 má nyní špičkovou zůstatkovou hodnotu. Doplatek na nejnovější generaci tak bude díky bonusu minimální." 
+        },
+        'air_m3': { 
+            rec: "MacBook Air 13″ / 15″ (M5)", 
+            bonus: 2500, 
+            perf: "M5 přináší další zrychlení. Upgrade dává největší smysl, pokud potřebujete navýšit RAM nebo přejít na větší 15″ úhlopříčku.", 
+            fomo: "Stroj v záruce znamená nejvyšší výkupní cenu. Využijte to k přechodu na novinku bez zbytečných investic do budoucna." 
+        },
+        'air_m4': { 
+            rec: "MacBook Air 13″ / 15″ (M5)", 
+            bonus: 2500, 
+            perf: "Nejnovější řada M5 dolaďuje efektivitu a výkon pro umělou inteligenci. Doporučujeme při potřebě maxima výkonu v tenkém těle.", 
+            fomo: "Držte krok s technologickou špičkou. S bonusem na protiúčet je přechod na nejnovější generaci velmi dostupný." 
+        },
+        'pro_m2_13': { 
+            rec: "MacBook Air 13″ / 15″ (M5)", 
+            bonus: 2500, 
+            perf: "Výměnou za Air s čipem M5 získáte lehčí a modernější stroj, jehož základní výkon hravě překonává starší Pro modely.", 
+            fomo: "Využijte bonus k výkupu a posuňte se na moderní platformu bez zastaralého Touch Baru." 
+        },
+
+        // --- PRO 14" / 16" (M1 až M4 Pro/Max) -> MacBook Pro 14″ / 16″ (M5 Pro / Max) ---
+        'pro_m1_pro_max': { 
+            rec: "MacBook Pro 14″ / 16″ (M5 Pro / Max)", 
+            bonus: 2500, 
+            perf: "Získáte hardwarovou akceleraci Ray Tracingu a mnohem vyšší jas displeje. Nové čipy M5 Pro/Max jsou v renderingu násobně rychlejší.", 
+            fomo: "Váš M1 Pro/Max je stále velmi ceněný. Je to ideální 'base' pro upgrade na nejnovější vlajkovou loď s minimálním doplatkem." 
+        },
+        'pro_m2_pro_max': { 
+            rec: "MacBook Pro 14″ / 16″ (M5 Pro / Max)", 
+            bonus: 2500, 
+            perf: "Posun na M5 přináší extrémní propustnost paměti a bleskové porty, které oceníte u náročného střihu nebo 3D grafiky.", 
+            fomo: "Využijte silnou pozici M2 na trhu. Včasná obměna vám zajistí neustálou platnost záruky a nulové náklady na servis." 
+        },
+        'pro_m3_pro_max': { 
+            rec: "MacBook Pro 14″ / 16″ (M5 Pro / Max)", 
+            bonus: 2500, 
+            perf: "Doporučujeme v případě, že potřebujete přejít z verze Pro na Max, nebo pokud nararážíte na limity kapacity paměti.", 
+            fomo: "Máte jeden z nejlepších strojů. S naším bonusem 2 500 Kč však můžete mít ten absolutně nejlepší bez velkého váhání." 
+        },
+        'pro_m4_pro_max': { 
+            rec: "MacBook Pro 14″ / 16″ (M5 Pro / Max)", 
+            bonus: 2500, 
+            perf: "Upgrade na M5 představuje vyladění výkonu na úplné maximum. Vhodné pro uživatele, kteří vyžadují absolutní špičku na trhu.", 
+            fomo: "Udržte si status high-end uživatele. S výkupem na protiúčet je cesta k novince nejrychlejší." 
+        },
+
+        // --- OSTATNÍ (Neo) ---
+        'neo': { 
+            rec: "MacBook Air 13″ / 15″ (M5)", 
+            bonus: 2500, 
+            perf: "Posun z řady Neo na plnohodnotný Air M5 vám přinese vyšší výkonnostní rezervu pro všechny budoucí aplikace.", 
+            fomo: "Vylepšete svůj setup s bonusem 2 500 Kč k výkupu a získejte plnohodnotný Air."
+        }
+    };
+
+    function initState() {
+        const saved = loadFromLocalStorage();
+        if (saved) {
+            tests = saved.tests || JSON.parse(JSON.stringify(defaultTests));
+            testState = saved.testState || {};
+            Object.keys(testState).forEach(key => {
+                if (!testState[key].status) testState[key].status = 'ok';
+            });
+            document.getElementById('chip-select').value = saved.chipSelect || '';
+            document.getElementById('price-new').value = saved.priceNew || '';
+            document.getElementById('price-buyback').value = saved.priceBuyback || '';
+            document.getElementById('price-bonus').value = saved.priceBonus || '';
+            document.getElementById('price-repair').value = saved.priceRepair || '';
+            document.getElementById('price-future').value = saved.priceFuture || '';
+            document.getElementById('rec-model').innerText = saved.recModel || '';
+        } else {
+            tests = JSON.parse(JSON.stringify(defaultTests));
+            testState = {};
+            tests.forEach(t => testState[t.name] = {status: 'ok'});
+        }
+        renderTests();
+        updateSummary();
+        updateUndoRedoButtons();
+    }
+
+    function renderTests() {
+        const container = document.getElementById('diagnostics-list');
+        container.innerHTML = '';
+        tests.forEach((t, idx) => {
+            const name = t.name;
+            const status = (testState[name] && testState[name].status) ? testState[name].status : 'ok';
+            const row = document.createElement('div');
+            row.className = 'test-row' + (t.isBattery ? ' battery-row' : '');
+            row.dataset.index = idx;
+
+            let detailHTML = `
+                <div style="display: flex; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 12px;">
+                    ${t.isBattery ? 
+                        `<input type="number" class="detail-input battery-input cap-field" value="${t.cap}"> %
+                         <span style="margin-left:8px"></span>
+                         <input type="number" class="detail-input battery-input cyc-field" value="${t.cyc}"> cyklů` :
+                        `<input type="text" class="detail-input generic-input" placeholder="Poznámka k testu..." value="${testState[name] && testState[name].detail ? testState[name].detail : ''}">`
+                    }
+                    <button type="button" class="remove-test" data-index="${idx}" style="margin-left:10px; border:1px solid #ccc; background:#fff; border-radius:4px; font-size:10px; cursor:pointer;">✕</button>
+                </div>`;
+
+            row.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content: space-between;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <div class="status-select">
+                            <div class="status-btn btn-ok ${status === 'ok' ? 'active' : ''}" data-status="ok">✔</div>
+                            <div class="status-btn btn-warn ${status === 'warn' ? 'active' : ''}" data-status="warn">?</div>
+                            <div class="status-btn btn-fail ${status === 'fail' ? 'active' : ''}" data-status="fail">✘</div>
+                        </div>
+                        <span style="font-weight: 500;">${name}</span>
+                    </div>
+                </div>
+                ${detailHTML}
+            `;
+
+            row.querySelectorAll('.status-btn').forEach(btn => {
+                btn.onclick = () => {
+                    setTestStatus(idx, btn.dataset.status, true);
+                };
+            });
+
+            row.querySelector('.remove-test').addEventListener('click', () => {
+                removeTestByIndex(idx);
+            });
+
+            if (!t.isBattery) {
+                const noteInput = row.querySelector('.generic-input');
+                noteInput.addEventListener('input', () => {
+                    testState[name].detail = noteInput.value;
+                    saveToLocalStorage();
+                });
+                noteInput.addEventListener('change', () => pushHistory());
+            } else {
+                const capInput = row.querySelector('.cap-field');
+                const cycInput = row.querySelector('.cyc-field');
+                capInput.addEventListener('input', () => { t.cap = capInput.value; saveToLocalStorage(); });
+                capInput.addEventListener('change', () => pushHistory());
+                cycInput.addEventListener('input', () => { t.cyc = cycInput.value; saveToLocalStorage(); });
+                cycInput.addEventListener('change', () => pushHistory());
+            }
+
+            container.appendChild(row);
+        });
+    }
+
+    function setTestStatus(index, status, recordHistory = true) {
+        const name = tests[index].name;
+        testState[name] = testState[name] || {};
+        testState[name].status = status;
+        if (recordHistory) pushHistory();
+        renderTests();
+        updateSummary();
+        saveToLocalStorage();
+    }
+
+    function removeTestByIndex(index) {
+        if(!confirm('Opravdu smazat tento test?')) return;
+        const removed = tests.splice(index, 1)[0];
+        delete testState[removed.name];
+        pushHistory();
+        renderTests();
+        updateSummary();
+        saveToLocalStorage();
+    }
+
+    function updateSummary() {
+        const fails = [];
+        const warns = [];
+        Object.keys(testState).forEach(name => {
+            const status = testState[name].status;
+            if (status === 'fail') fails.push(name);
+            if (status === 'warn') warns.push(name);
+        });
+
+        const summaryEl = document.getElementById('diagnostic-summary');
+        if (fails.length > 0 || warns.length > 0) {
+            let failMessage = '';
+            let warnMessage = '';
+            if (fails.length > 0) {
+                failMessage = `Aby váš pracovní den běžel bez jediného zaškobtnutí, doporučujeme přechod na novější generaci. Získáte tak maximální spolehlivost a stroj, na který se můžete 100% spolehnout.`;
+            }
+            if (warns.length > 0) {
+                warnMessage = `Chceme, aby vám technika sloužila bez jediného zaváhání. Vzhledem k věku zařízení doporučujeme upgrade na novější generaci, se kterou získáte klid na práci a jistotu hladkého chodu`;
+            }
+
+            summaryEl.innerHTML = `<strong style="display:block; margin-bottom:5px; color: var(--iwant-green); text-transform:uppercase;">Shrnutí diagnostiky:</strong>${failMessage ? `<div>${failMessage}</div>` : ''}${warnMessage ? `<div>${warnMessage}</div>` : ''}<div>Na základě uvedeného procesu doporučujeme přechod na nové zařízení pro dlouhodobý výkon a bezproblémový provoz.</div>`;
+            summaryEl.style.display = 'block';
+        } else {
+            summaryEl.style.display = 'none';
+        }
+
+        validateInputs();
+    }
+
+    function saveToLocalStorage() {
+        const payload = {
+            tests,
+            testState,
+            chipSelect: document.getElementById('chip-select').value,
+            recModel: document.getElementById('rec-model').innerText,
+            priceNew: document.getElementById('price-new').value,
+            priceBuyback: document.getElementById('price-buyback').value,
+            priceBonus: document.getElementById('price-bonus').value,
+            priceRepair: document.getElementById('price-repair').value,
+            priceFuture: document.getElementById('price-future').value
+        };
+        localStorage.setItem('iwant-diagnostics-state', JSON.stringify(payload));
+    }
+
+    function loadFromLocalStorage() {
+        try {
+            const raw = localStorage.getItem('iwant-diagnostics-state');
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            console.warn('Nelze načíst uložený stav', e);
+            return null;
+        }
+    }
+
+    function clearLocalStorage() {
+        if(!confirm('Opravdu smazat celou relaci? Všechna data zmizí.')) return;
+        localStorage.removeItem('iwant-diagnostics-state');
+        tests = JSON.parse(JSON.stringify(defaultTests));
+        testState = {};
+        tests.forEach(t => testState[t.name] = {status: 'ok'});
+        document.getElementById('chip-select').value = '';
+        document.getElementById('rec-model').innerText = '';
+        document.querySelectorAll('.finance-input').forEach(i => i.value = '');
+        renderTests();
+        updateSummary();
+        pushHistory();
+    }
+
+    function pushHistory() {
+        const snapshot = {
+            tests: JSON.parse(JSON.stringify(tests)),
+            testState: JSON.parse(JSON.stringify(testState)),
+            chipSelect: document.getElementById('chip-select').value,
+            recModel: document.getElementById('rec-model').innerText,
+            priceNew: document.getElementById('price-new').value,
+            priceBuyback: document.getElementById('price-buyback').value,
+            priceBonus: document.getElementById('price-bonus').value,
+            priceRepair: document.getElementById('price-repair').value,
+            priceFuture: document.getElementById('price-future').value
+        };
+        history = history.slice(0, historyIndex + 1);
+        history.push(snapshot);
+        historyIndex = history.length - 1;
+        updateUndoRedoButtons();
+    }
+
+    function applySnapshot(snapshot) {
+        tests = JSON.parse(JSON.stringify(snapshot.tests));
+        testState = JSON.parse(JSON.stringify(snapshot.testState));
+        document.getElementById('chip-select').value = snapshot.chipSelect || '';
+        document.getElementById('rec-model').innerText = snapshot.recModel || '';
+        document.getElementById('price-new').value = snapshot.priceNew || '';
+        document.getElementById('price-buyback').value = snapshot.priceBuyback || '';
+        document.getElementById('price-bonus').value = snapshot.priceBonus || '';
+        document.getElementById('price-repair').value = snapshot.priceRepair || '';
+        document.getElementById('price-future').value = snapshot.priceFuture || '';
+        renderTests();
+        updateSummary();
+    }
+
+    function undo() {
+        if (historyIndex <= 0) return;
+        historyIndex -= 1;
+        applySnapshot(history[historyIndex]);
+        updateUndoRedoButtons();
+        saveToLocalStorage();
+    }
+
+    function redo() {
+        if (historyIndex >= history.length - 1) return;
+        historyIndex += 1;
+        applySnapshot(history[historyIndex]);
+        updateUndoRedoButtons();
+        saveToLocalStorage();
+    }
+
+    function updateUndoRedoButtons() {
+        document.getElementById('btn-undo').disabled = historyIndex <= 0;
+        document.getElementById('btn-redo').disabled = historyIndex >= history.length - 1;
+    }
+
+    function promptAddTest() {
+        const name = window.prompt('Název nového testu');
+        if (!name || !name.trim()) return;
+        const cleanName = name.trim();
+        const exists = tests.some(t => t.name.toLowerCase() === cleanName.toLowerCase());
+        if (exists) {
+            alert('Test se stejným názvem již existuje.');
+            return;
+        }
+        tests.push({ name: cleanName });
+        testState[cleanName] = { status: 'ok' };
+        pushHistory();
+        renderTests();
+        updateSummary();
+        saveToLocalStorage();
+    }
+
+    function validateInputs() {
+        const snField = document.getElementById('sn-field');
+        const snError = document.getElementById('sn-error');
+        const sn = snField.value.trim().toUpperCase();
+        if (sn && !/^[A-Z0-9]{8,20}$/.test(sn)) {
+            snField.style.borderColor = '#e74c3c';
+            snError.innerText = 'Neplatné sériové číslo (pouze 8-20 znaků A-Z, 0-9).';
+        } else {
+            snField.style.borderColor = '';
+            snError.innerText = '';
+        }
+
+        const pricingInputs = ['price-new', 'price-buyback', 'price-bonus', 'price-repair', 'price-future'];
+        pricingInputs.forEach(id => {
+            const field = document.getElementById(id);
+            if (field.value !== '' && Number(field.value) < 0) {
+                field.style.borderColor = '#e74c3c';
+            } else {
+                field.style.borderColor = '';
+            }
+        });
+    }
+
+    function setCondition(btn, text) {
+        document.querySelectorAll('.cond-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('cond-text').innerText = text;
+    }
+
+    document.getElementById('chip-select').addEventListener('change', function() {
+        const data = smartData[this.value];
+        if (!data) return;
+        
+        document.getElementById('rec-model').innerText = data.rec;
+        
+        const mainInput = document.querySelector('.edit-input');
+        if(mainInput.value === "") {
+            mainInput.value = this.options[this.selectedIndex].text;
+        }
+
+        document.getElementById('price-bonus').value = data.bonus;
+
+        const aiTip = document.getElementById('ai-tip');
+        aiTip.innerHTML = `<strong style="display:block; margin-bottom:5px; color: var(--iwant-magenta); text-transform:uppercase;">Proč upgradovat na doporučený model:</strong>${data.perf}`;
+        aiTip.style.display = 'block';
+
+        const fomoTip = document.getElementById('fomo-tip');
+        fomoTip.innerHTML = `<strong>Poznámka technika k vašemu modelu:</strong> ${data.fomo}`;
+        fomoTip.style.display = 'block';
+
+        document.getElementById('price-new').dispatchEvent(new Event('input'));
+        saveToLocalStorage();
+        pushHistory();
+    });
+
+    function getRowDetail(row) {
+        const cap = row.querySelector('.cap-field');
+        const cyc = row.querySelector('.cyc-field');
+        const gen = row.querySelector('.generic-input');
+        return (cap && cyc) ? `${cap.value}% / ${cyc.value} cyklů` : (gen && gen.value ? gen.value : "");
+    }
+
+    function prepareAndPrint() {
+        const sections = { fail: '', warn: '', ok: '' };
+        document.querySelectorAll('.test-row').forEach(row => {
+            const status = row.querySelector('.status-btn.active').dataset.status;
+            const detail = getRowDetail(row);
+            const color = status === 'ok' ? '#2ecc71' : (status === 'warn' ? '#f39c12' : '#e74c3c');
+            sections[status] += `<div class="test-row-print">
+                <span><span class="dot" style="background:${color}"></span>${row.querySelector('span').innerText}</span>
+                <span>${detail ? `<span style="color:#666; margin-left:10px;">(${detail})</span>` : ''}</span>
+            </div>`;
+        });
+        ['fail', 'warn', 'ok'].forEach(s => {
+            const el = document.getElementById(`section-${s}`);
+            el.querySelector('.section-content').innerHTML = sections[s];
+            el.style.display = sections[s] ? 'block' : 'none';
+        });
+        window.print();
+    }
+
+    function generateBarcode() {
+        const val = document.getElementById('sn-field').value.trim();
+        if (val) {
+            JsBarcode("#barcode", val, { format: "CODE128", lineColor: "#000", width: 1.5, height: 30, displayValue: false });
+            document.getElementById('barcode').style.display = "block";
+        } else {
+            document.getElementById('barcode').style.display = "none";
+        }
+        validateInputs();
+        saveToLocalStorage();
+    }
+
+    document.querySelectorAll('.calc-trigger').forEach(input => {
+        input.addEventListener('input', () => {
+            const priceNew = Number(document.getElementById('price-new').value) || 0;
+            const buyback = Number(document.getElementById('price-buyback').value) || 0;
+            const bonus = Number(document.getElementById('price-bonus').value) || 0;
+            
+            const totalSavings = buyback + bonus;
+            
+            const net = priceNew - totalSavings;
+            
+            document.getElementById('price-savings').innerText = totalSavings > 0 ? "+ " + totalSavings.toLocaleString('cs-CZ') + " Kč" : "0 Kč";
+            
+            const netDisplay = document.getElementById('price-net');
+            if (priceNew === 0) {
+                netDisplay.innerText = "0 Kč";
+            } else if (net <= 0) {
+                netDisplay.innerText = "Bez doplatku";
+                netDisplay.style.color = "var(--iwant-green)";
+            } else {
+                netDisplay.innerText = net.toLocaleString('cs-CZ') + " Kč";
+                netDisplay.style.color = "var(--iwant-dark)";
+            }
+            validateInputs();
+            saveToLocalStorage();
+        });
+    });
+
+    function updateTime() {
+        const now = new Date();
+        document.getElementById('date-box').innerText = now.toLocaleDateString('cs-CZ') + ' ' + now.toLocaleTimeString('cs-CZ', {hour:'2-digit', minute:'2-digit'});
+    }
+
+    updateTime();
+    initState();
+    pushHistory();
+</script>
+</body>
+</html>

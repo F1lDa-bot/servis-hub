@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chytrý Sklad - UPSHL</title>
+    <style>
+        :root {
+            --primary-color: #0f9d58; 
+            --hover-color: #0b8043;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --danger-color: #ea4335;
+            --warning-color: #fbbc04;
+            --success-color: #34a853;
+        }
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-color); color: var(--text-color); padding: 20px; margin: 0; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        
+        .header-controls { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+        .search-box { flex-grow: 1; min-width: 250px; padding: 12px; border: 1px solid #dadce0; border-radius: 6px; font-size: 16px; transition: border-color 0.3s; }
+        .search-box:focus { outline: none; border-color: var(--primary-color); }
+        
+        .filter-btn { background-color: white; color: #333; border: 1px solid #dadce0; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.2s; }
+        .filter-btn.active { background-color: #fce8e6; color: var(--danger-color); border-color: var(--danger-color); }
+        
+        .save-btn { background-color: var(--primary-color); color: white; padding: 12px 24px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background-color 0.3s; }
+        .save-btn:hover { background-color: var(--hover-color); }
+        .save-btn:disabled { background-color: #5f6368; cursor: not-allowed; }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid #e8eaed; }
+        th { background-color: #f8f9fa; font-weight: 600; position: sticky; top: 0; z-index: 10; color: #5f6368; }
+        tr:hover { background-color: #f1f3f4; }
+        
+        .status-dot { height: 12px; width: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .bg-red { background-color: var(--danger-color); box-shadow: 0 0 5px rgba(234,67,53,0.5); }
+        .bg-yellow { background-color: var(--warning-color); }
+        .bg-green { background-color: var(--success-color); }
+        
+        .recommendation { font-weight: bold; color: #1a73e8; }
+        
+        .input-number { width: 70px; padding: 8px; border: 1px solid #dadce0; border-radius: 4px; text-align: center; font-size: 14px; transition: border-color 0.3s; }
+        .input-number:focus { outline: none; border-color: var(--primary-color); }
+        .metric-label { font-size: 12px; color: #5f6368; margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📦 Chytrý Sklad (UPSHL)</h2>
+    
+    <div class="header-controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="Hledat podle SKU nebo názvu..." onkeyup="renderTable()">
+        <button id="urgentFilterBtn" class="filter-btn" onclick="toggleUrgentFilter()">🔥 Zobrazit jen to, co hoří</button>
+        <button class="save-btn" id="saveBtn" onclick="saveData()">💾 Uložit změny do Tabulky</button>
+    </div>
+    
+    <div id="loading" style="text-align: center; padding: 40px; color: #5f6368; font-size: 18px;">
+        Načítám živá data z Google Tabulky...
+    </div>
+
+    <table id="inventoryTable" style="display: none;">
+        <thead>
+            <tr>
+                <th>Stav</th>
+                <th>SKU</th>
+                <th>Název dílu</th>
+                <th>Skladem (ks)</th>
+                <th>Doporučeno objednat</th>
+                <th>Na cestě (Objednáno)</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    // VÁŠ NOVÝ ODKAZ
+    const webAppUrl = 'https://script.google.com/macros/s/AKfycbzZEqdJ6wJXil04x5EKjb5xTPOMVSjvAHZFtpvwvL6O5NrZsE6Qo3Dpje2kyQPoaJaf/exec';
+    
+    let globalData = [];
+    let showOnlyUrgent = false;
+
+    // Samostatná funkce pro načtení dat (abychom ji mohli volat i po uložení)
+    async function loadData() {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('inventoryTable').style.display = 'none';
+        document.getElementById('loading').innerText = 'Načítám živá data z Google Tabulky...';
+
+        try {
+            const response = await fetch(webAppUrl);
+            const result = await response.json();
+            
+            if(result.status === 'success') {
+                globalData = result.data;
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('inventoryTable').style.display = 'table';
+                renderTable();
+            } else {
+                document.getElementById('loading').innerHTML = 'Chyba v Tabulce: ' + result.message;
+            }
+        } catch (error) {
+            document.getElementById('loading').innerHTML = 'Chyba při stahování dat. Zkontrolujte připojení.';
+            console.error(error);
+        }
+    }
+
+    // Načtení dat při startu stránky
+    window.onload = loadData;
+
+    function toggleUrgentFilter() {
+        showOnlyUrgent = !showOnlyUrgent;
+        const btn = document.getElementById('urgentFilterBtn');
+        if(showOnlyUrgent) {
+            btn.classList.add('active');
+            btn.innerText = '🔥 Zobrazuji jen kritické (Zrušit filtr)';
+        } else {
+            btn.classList.remove('active');
+            btn.innerText = '🔥 Zobrazit jen to, co hoří';
+        }
+        renderTable();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = ''; 
+        const query = document.getElementById('searchInput').value.toLowerCase();
+
+        globalData.forEach((row) => {
+            if(!row.sku) return; 
+
+            const matchesSearch = String(row.sku).toLowerCase().includes(query) || (row.name && String(row.name).toLowerCase().includes(query));
+            if (!matchesSearch) return;
+
+            const qty = Number(row.qty) || 0;
+            const ordered = Number(row.ordered) || 0;
+            const minStock = Number(row.min_stock) || 0;
+            const maxStock = Number(row.max_stock) || 0;
+
+            const totalStock = qty + ordered;
+            
+            let statusClass = 'bg-green';
+            let statusText = 'V pořádku';
+            let isUrgent = false;
+
+            if (minStock > 0) { 
+                if (totalStock <= minStock) { statusClass = 'bg-red'; statusText = 'Kritický stav'; isUrgent = true; } 
+                else if (totalStock <= minStock * 1.5) { statusClass = 'bg-yellow'; statusText = 'Dochází'; isUrgent = true; }
+            }
+
+            if (showOnlyUrgent && !isUrgent && minStock > 0) return;
+
+            let recommended = 0;
+            if (maxStock > 0 && totalStock < maxStock) { recommended = maxStock - totalStock; }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="status-dot ${statusClass}" title="${statusText}"></span></td>
+                <td><strong>${row.sku}</strong></td>
+                <td>${row.name}</td>
+                <td>
+                    <input type="number" min="0" class="input-number" value="${qty}" onchange="updateLocalData('${row.sku}', 'qty', this.value)">
+                    <span class="metric-label">${row.metric || 'ks'}</span>
+                </td>
+                <td class="recommendation">${recommended > 0 ? '+ ' + recommended + ' ks' : '-'}</td>
+                <td>
+                    <input type="number" min="0" class="input-number" value="${ordered}" onchange="updateLocalData('${row.sku}', 'ordered', this.value)">
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function updateLocalData(sku, fieldName, newValue) {
+        const row = globalData.find(r => r.sku === sku);
+        if (row) {
+            row[fieldName] = newValue;
+            renderTable(); 
+        }
+    }
+
+    async function saveData() {
+        const saveBtn = document.getElementById('saveBtn');
+        const originalText = saveBtn.innerText;
+        saveBtn.innerText = 'Ukládám do cloudu...';
+        saveBtn.disabled = true;
+
+        const payload = globalData
+            .filter(row => row.sku)
+            .map(row => ({
+                sku: row.sku,
+                ordered: Number(row.ordered) || 0,
+                qty: Number(row.qty) || 0
+            }));
+
+        try {
+            const response = await fetch(webAppUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            if(result.status === 'success') {
+                alert('Úspěšně uloženo!');
+                // AUTOMATICKÉ OBNOVENÍ DAT PO ULOŽENÍ
+                loadData(); 
+            } else {
+                alert('Chyba při zápisu do tabulky: ' + result.message);
+            }
+        } catch (error) {
+            alert('Nastala chyba při odesílání dat. Zkontrolujte prosím připojení k internetu.');
+            console.error(error);
+        } finally {
+            saveBtn.innerText = originalText;
+            saveBtn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>

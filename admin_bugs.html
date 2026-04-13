@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="neo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Tracker - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'neo-bg': '#fffdf5',
+                        'neo-black': '#1a1a1a',
+                        'neo-purple': '#a855f7',
+                        'neo-yellow': '#ffda47',
+                        'neo-red': '#ff6b6b',
+                        'neo-blue': '#3b82f6',
+                        'neo-green': '#22c55e',
+                    },
+                    fontFamily: {
+                        'display': ['"Space Grotesk"', 'sans-serif'],
+                        'body': ['"Inter"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neo': '4px 4px 0px 0px rgba(26,26,26,1)',
+                        'neo-sm': '2px 2px 0px 0px rgba(26,26,26,1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #fffdf5; font-family: 'Inter', sans-serif; }
+        .neo-card { background: white; border: 2px solid #1a1a1a; border-radius: 16px; box-shadow: 4px 4px 0px 0px rgba(26,26,26,0.1); transition: all 0.2s; }
+        .neo-card:hover { transform: translateY(-2px); box-shadow: 6px 6px 0px 0px rgba(26,26,26,1); }
+        .neo-input { border: 2px solid #1a1a1a; border-radius: 12px; padding: 0.75rem; background-color: white; width: 100%; }
+        .neo-input:focus { outline: none; box-shadow: 4px 4px 0px 0px #3b82f6; }
+        .neo-btn { border: 2px solid #1a1a1a; border-radius: 12px; font-weight: 800; text-transform: uppercase; box-shadow: 2px 2px 0px 0px rgba(26,26,26,1); transition: all 0.1s; }
+        .neo-btn:hover { transform: translateY(-2px); box-shadow: 4px 4px 0px 0px rgba(26,26,26,1); }
+        .filter-btn { border: 2px solid transparent; border-radius: 999px; font-weight: 700; padding: 0.5rem 1rem; transition: all 0.2s; }
+        .filter-btn.active { background-color: #1a1a1a; color: white; border-color: #1a1a1a; }
+        .loading-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; z-index: 10; border-radius: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+        .loading .loading-overlay { opacity: 1; pointer-events: all; }
+    </style>
+</head>
+<body class="text-neo-black p-4 md:p-8 min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+             <div class="flex items-center gap-3">
+                 <div class="bg-neo-red border-2 border-neo-black p-2 rounded-xl shadow-neo-sm transform -rotate-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4h-4v-4H8m13-4V7a1 1 0 00-1-1H4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                 </div>
+                 <div><h1 class="text-3xl font-display font-bold uppercase tracking-tight">Bug Tracker</h1></div>
+             </div>
+             <button onclick="fetchData()" class="neo-btn bg-white px-4 py-2">Obnovit</button>
+        </div>
+
+        <div class="neo-card p-4 mb-8 flex flex-col md:flex-row gap-4 items-center justify-between bg-white">
+            <input type="text" id="search-input" placeholder="Hledat..." class="neo-input md:w-96">
+            <div class="flex gap-2 text-sm">
+                <button onclick="setFilter('all')" id="filter-all" class="filter-btn active">Vše</button>
+                <button onclick="setFilter('bug')" id="filter-bug" class="filter-btn text-neo-red">🐞 Chyby</button>
+                <button onclick="setFilter('feature')" id="filter-feature" class="filter-btn text-neo-blue">💡 Návrhy</button>
+            </div>
+        </div>
+       
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+                <h2 class="text-xl font-display font-bold uppercase mb-4">Aktivní fronta (<span id="count-active">0</span>)</h2>
+                <div id="container-active" class="space-y-4 min-h-[200px]"></div>
+            </div>
+            <div>
+                <h2 class="text-xl font-display font-bold uppercase mb-4 text-gray-500">Vyřešeno (<span id="count-resolved">0</span>)</h2>
+                <div id="container-resolved" class="space-y-4 opacity-75 grayscale-[50%] hover:grayscale-0 transition-all"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_UPDATE = 'api/system/update_bug.php';
+        const API_DELETE = 'api/system/delete_bug.php';
+        const DATA_SOURCE = 'logs/bugs.json';
+        let allBugs = []; let currentFilterType = 'all'; let searchTerm = '';
+
+        document.addEventListener('DOMContentLoaded', fetchData);
+        document.getElementById('search-input').addEventListener('input', (e) => { searchTerm = e.target.value.toLowerCase(); renderBugs(); });
+
+        function setFilter(type) {
+            currentFilterType = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`filter-${type}`).classList.add('active');
+            renderBugs();
+        }
+
+        function fetchData() {
+            fetch(`${DATA_SOURCE}?t=${new Date().getTime()}`).then(r => r.ok ? r.json() : []).then(d => { allBugs = Array.isArray(d) ? d : []; renderBugs(); })
+            .catch(err => document.getElementById('container-active').innerHTML = `<div class="bg-red-50 p-4 border-2 border-red-500 text-center font-bold">CHYBA NAČÍTÁNÍ</div>`);
+        }
+
+        function renderBugs() {
+            const containerActive = document.getElementById('container-active'); const containerResolved = document.getElementById('container-resolved');
+            containerActive.innerHTML = ''; containerResolved.innerHTML = '';
+            let filtered = allBugs.filter(bug => {
+                if (currentFilterType !== 'all' && bug.type !== currentFilterType) return false;
+                if (searchTerm) return (bug.description + ' ' + bug.user + ' ' + bug.id).toLowerCase().includes(searchTerm);
+                return true;
+            }).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            let activeCount = 0; let resolvedCount = 0;
+            if (filtered.length === 0) containerActive.innerHTML = '<div class="text-center py-8 text-gray-400 font-bold border-2 border-dashed border-gray-300 rounded-xl">Žádné položky</div>';
+
+            filtered.forEach(bug => {
+                const isResolved = bug.status === 'resolved';
+                if(isResolved) resolvedCount++; else activeCount++;
+                const card = createCard(bug, isResolved);
+                if(isResolved) containerResolved.appendChild(card); else containerActive.appendChild(card);
+            });
+            document.getElementById('count-active').textContent = activeCount; document.getElementById('count-resolved').textContent = resolvedCount;
+        }
+
+        function createCard(bug, isResolved) {
+            const date = new Date(bug.timestamp).toLocaleString('cs-CZ');
+            const isFeature = bug.type === 'feature';
+            const borderColorClass = isResolved ? 'border-neo-green' : (bug.status === 'active' ? 'border-neo-yellow' : (isFeature ? 'border-neo-blue' : 'border-neo-red'));
+            const div = document.createElement('div');
+            div.className = `neo-card p-5 relative group border-l-8 ${borderColorClass}`;
+            
+            let actionsHtml = '';
+            if (isResolved) actionsHtml = `<button onclick="updateBugStatus('${bug.id}', 'active', null, this)" class="neo-btn bg-white text-xs py-2 px-3">↩ Znovu otevřít</button>`;
+            else {
+                if (bug.status === 'new') actionsHtml += `<button onclick="updateBugStatus('${bug.id}', 'active', null, this)" class="neo-btn bg-neo-blue text-white text-xs py-2 px-3">🚀 Řešit</button>`;
+                actionsHtml += `<button onclick="updateBugStatus('${bug.id}', 'resolved', null, this)" class="neo-btn bg-neo-green text-white text-xs py-2 px-3">✔ Vyřešit</button>`;
+            }
+
+            let adminResponseHtml = bug.admin_response ? `<div class="mt-3 bg-neo-black text-white p-3 rounded-xl text-sm border-2 border-black"><div class="text-[10px] font-bold uppercase text-neo-yellow mb-1">Admin:</div>${bug.admin_response}</div>` : '';
+
+            div.innerHTML = `
+                <div class="loading-overlay"><div class="animate-spin rounded-full h-8 w-8 border-4 border-black border-t-transparent"></div></div>
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center gap-2"><span class="text-2xl">${isFeature ? '💡' : '🐞'}</span><span class="font-bold text-[10px] uppercase bg-gray-100 px-2 py-1 rounded border-2 border-gray-200">${bug.context||'System'}</span></div>
+                    <span class="text-[10px] font-mono text-gray-400 font-bold">${date}</span>
+                </div>
+                <p class="font-medium mb-4 text-sm">${bug.description}</p>
+                ${adminResponseHtml}
+                <div class="flex items-center gap-2 text-[10px] text-gray-500 mb-4 bg-gray-50 p-2 rounded border-2 border-gray-100 mt-4"><span class="font-bold uppercase text-neo-blue">👤 ${bug.user}</span></div>
+                <div class="mt-4 flex gap-2 pt-2">${actionsHtml}<button onclick="addAdminResponse('${bug.id}', this)" class="neo-btn bg-white p-2">💬</button><div class="flex-grow"></div><button onclick="deleteBug('${bug.id}', this)" class="neo-btn bg-white p-2 text-red-400 hover:text-red-600">🗑</button></div>
+            `;
+            return div;
+        }
+
+        async function addAdminResponse(id, btn) {
+            const txt = prompt("Komentář:"); if(!txt) return; updateBugStatus(id, null, txt, btn);
+        }
+        async function updateBugStatus(id, newStatus, adminResponse, btn) {
+            const card = btn.closest('.neo-card'); card.classList.add('loading');
+            try {
+                await fetch(API_UPDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status: newStatus, admin_response: adminResponse }) });
+                fetchData();
+            } catch (e) { alert('Chyba.'); card.classList.remove('loading'); }
+        }
+        async function deleteBug(id, btn) {
+            if(!confirm('Smazat?')) return;
+            try { await fetch(API_DELETE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); fetchData(); } catch(e){}
+        }
+    </script>
+</body>
+</html>

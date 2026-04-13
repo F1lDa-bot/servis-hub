@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smarty Diagnostika - export</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1c1c1e;
+            --text-secondary: #8e8e93;
+            --apple-green: #34c759;
+            --apple-orange: #ff9500;
+            --apple-red: #ff3b30;
+            --apple-blue: #007aff;
+            --border-color: #e5e5ea;
+        }
+
+        @page { size: auto; margin: 0mm; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .admin-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 420px; 
+            margin-top: 20px;
+        }
+
+        .header { text-align: center; margin-bottom: 15px; }
+        
+        .iphone-svg { 
+            width: 45px; 
+            height: 45px; 
+            margin-bottom: 10px; 
+            stroke: var(--text-color); 
+        }
+        
+        input {
+            background: transparent; border: 1px solid transparent;
+            color: var(--text-color); text-align: center; outline: none; width: 100%;
+            transition: border-bottom 0.3s;
+        }
+        input:focus { border-bottom: 1px solid var(--border-color); }
+        
+        .edit-input { font-size: 22px; font-weight: 600; margin-bottom: 5px; }
+        .sn-input { font-size: 14px; color: var(--text-secondary); text-transform: uppercase; }
+        #barcode-container {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            min-height: 60px;
+        }
+        #barcode {
+            max-width: 250px;
+            height: auto;
+        }
+
+        .divider { border-top: 1px solid var(--border-color); margin: 15px 0; }
+        .timestamp { color: var(--text-secondary); font-size: 13px; text-align: center; margin-bottom: 20px; }
+
+        .test-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 0; border-bottom: 1px solid #f2f2f7;
+        }
+        .test-row.battery-row { flex-wrap: wrap; }
+        .battery-hint { 
+            width: 100%; font-size: 10px; color: var(--text-secondary); 
+            margin-top: 5px; padding-left: 70px; font-style: italic;
+        }
+
+        .status-select { display: flex; gap: 8px; margin-right: 12px; }
+        .status-btn {
+            width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: bold; opacity: 0.15; color: white; cursor: pointer;
+            transition: 0.2s;
+        }
+        .status-btn.active { opacity: 1; transform: scale(1.15); }
+        .btn-ok { background: var(--apple-green); }
+        .btn-warn { background: var(--apple-orange); }
+        .btn-fail { background: var(--apple-red); }
+
+        .detail-input {
+            background: #f2f2f7; border: none; color: var(--apple-blue);
+            font-size: 12px; padding: 4px 6px; border-radius: 4px; text-align: center;
+        }
+        .generic-input { width: 120px; text-align: right; }
+        .battery-input { width: 35px; }
+
+        .export-section { display: none; margin-bottom: 20px; }
+        .section-title { font-size: 13px; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; }
+        .title-fail { color: var(--apple-red); }
+        .title-warn { color: var(--apple-orange); }
+        .title-ok { color: var(--apple-green); }
+
+        .btn-main { 
+            padding: 12px 20px; border-radius: 8px; border: none; 
+            font-weight: 600; cursor: pointer; transition: 0.2s;
+            min-width: 150px;
+        }
+        .btn-print { background: var(--apple-blue); color: white; }
+        .btn-copy { background: #e5e5ea; color: var(--text-color); }
+        .btn-reset { background: #fff2f2; color: var(--apple-red); border: 1px solid #ffcfcf; }
+
+        @media screen and (max-width: 800px) {
+            .admin-panel { position: static; flex-direction: row; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+            .btn-main { min-width: auto; flex: 1; font-size: 12px; padding: 10px; }
+        }
+
+        @media print {
+            body { background: white; color: black; padding: 15mm; }
+            .admin-panel, .status-select, #diagnostics-list, .battery-hint { display: none !important; }
+            .export-section { display: block !important; }
+            #barcode-container { display: flex !important; margin-bottom: 20px; }
+            .divider { border-top: 1px solid #eee; }
+            .test-row-print { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+            .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-panel">
+    <button class="btn-main btn-print" onclick="prepareAndPrint()">Tisk diagnostiky</button>
+    <button class="btn-main btn-copy" onclick="copyResults()">Kopírovat text</button>
+    <button class="btn-main btn-reset" onclick="resetAll()">Resetovat</button>
+</div>
+
+<div class="container">
+    <div class="header">
+        <svg class="iphone-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+        </svg>
+        
+        <input type="text" class="edit-input" placeholder="Zadejte název zařízení">
+        <input type="text" id="sn-field" class="edit-input sn-input" placeholder="Sem doplňte Sériové číslo / IMEI" oninput="generateBarcode()">
+        
+        <div id="barcode-container">
+            <svg id="barcode"></svg>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="timestamp" id="date-box"></div>
+
+    <div id="diagnostics-list"></div>
+
+    <div id="export-area">
+        <div id="section-fail" class="export-section">
+            <div class="section-title title-fail">✘ CHYBY / FAIL</div>
+            <div class="section-content"></div>
+        </div>
+        <div id="section-warn" class="export-section">
+            <div class="section-title title-warn">? UPOZORNĚNÍ</div>
+            <div class="section-content"></div>
+        </div>
+        <div id="section-ok" class="export-section">
+            <div class="section-title title-ok">✔ V POŘÁDKU</div>
+            <div class="section-content"></div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+    <p style="text-align: center; color: #8e8e93; font-size: 11px;">SMARTY BRANDS • servisní protokol • www.smarty.cz/servis</p>
+</div>
+
+<script>
+    const tests = [
+        "Akcelerometr", "Ambient Light Sensor", "Apple Pay", "Barometr", "Cellular", 
+        {name: "Baterie", isBattery: true, cap: "100", cyc: "0"}, 
+        "Bluetooth", "Wireless Charging", 
+        {name: "Camera", detail: "Vše OK"}, "Compass", "Display", "eSIM", "Face ID", 
+        "Gyro", "MagSafe", {name: "Software", detail: "Aktuální iOS"}, "System", "Wi-Fi", "Cellular RF"
+    ];
+
+    function renderTests() {
+        const container = document.getElementById('diagnostics-list');
+        container.innerHTML = '';
+        tests.forEach((t) => {
+            const name = typeof t === 'string' ? t : t.name;
+            const row = document.createElement('div');
+            row.className = 'test-row' + (t.isBattery ? ' battery-row' : '');
+            
+            let detailHTML = '';
+            if (t.isBattery) {
+                detailHTML = `
+                    <div style="display: flex; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 12px;">
+                        <input type="number" class="detail-input battery-input cap-field" value="${t.cap}"> %
+                        <span style="margin-left:8px"></span>
+                        <input type="number" class="detail-input battery-input cyc-field" value="${t.cyc}"> cyklů
+                    </div>
+                    <div class="battery-hint">Zadejte aktuální kondici a počet nabíjecích cyklů.</div>`;
+            } else if (t.detail !== undefined) {
+                detailHTML = `<input type="text" class="detail-input generic-input generic-field" value="${t.detail}">`;
+            }
+
+            row.innerHTML = `
+                <div style="display:flex; align-items:center;">
+                    <div class="status-select">
+                        <div class="status-btn btn-ok active" data-status="ok">✔</div>
+                        <div class="status-btn btn-warn" data-status="warn">?</div>
+                        ${name !== 'Software' ? `<div class="status-btn btn-fail" data-status="fail">✘</div>` : ''}
+                    </div>
+                    <span style="font-weight: 500;">${name}</span>
+                </div>
+                ${detailHTML}
+            `;
+            
+            row.querySelectorAll('.status-btn').forEach(btn => {
+                btn.onclick = () => {
+                    row.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                };
+            });
+            container.appendChild(row);
+        });
+    }
+
+    function generateBarcode() {
+        const val = document.getElementById('sn-field').value.trim();
+        if (val) {
+            JsBarcode("#barcode", val, {
+                format: "CODE128",
+                lineColor: "#000",
+                width: 2,
+                height: 40,
+                displayValue: false
+            });
+            document.getElementById('barcode').style.display = "block";
+        } else {
+            document.getElementById('barcode').style.display = "none";
+        }
+    }
+
+    function getRowDetail(row) {
+        const cap = row.querySelector('.cap-field');
+        const cyc = row.querySelector('.cyc-field');
+        const gen = row.querySelector('.generic-field');
+        if (cap && cyc) return `${cap.value}% / ${cyc.value} cyklů`;
+        return gen ? gen.value : "";
+    }
+
+    function prepareAndPrint() {
+        const sections = { fail: '', warn: '', ok: '' };
+        document.querySelectorAll('.test-row').forEach(row => {
+            const name = row.querySelector('span').innerText;
+            const status = row.querySelector('.status-btn.active').dataset.status;
+            const detail = getRowDetail(row);
+            const color = status === 'ok' ? '#34c759' : (status === 'warn' ? '#ff9500' : '#ff3b30');
+            sections[status] += `<div class="test-row-print"><span><span class="dot" style="background:${color}"></span>${name}</span><span style="color:#666">${detail}</span></div>`;
+        });
+        document.querySelector('#section-fail .section-content').innerHTML = sections.fail;
+        document.querySelector('#section-warn .section-content').innerHTML = sections.warn;
+        document.querySelector('#section-ok .section-content').innerHTML = sections.ok;
+        document.getElementById('section-fail').style.display = sections.fail ? 'block' : 'none';
+        document.getElementById('section-warn').style.display = sections.warn ? 'block' : 'none';
+        document.getElementById('section-ok').style.display = sections.ok ? 'block' : 'none';
+        window.print();
+    }
+
+    function copyResults() {
+        const model = document.querySelectorAll('.edit-input')[0].value || "Neuvedeno";
+        const sn = document.getElementById('sn-field').value || "Neuvedeno";
+        let text = `SMARTY DIAGNOSTIKA\nModel: ${model}\nSN/IMEI: ${sn}\n\n`;
+        ['fail', 'warn', 'ok'].forEach(s => {
+            const label = s === 'fail' ? 'CHYBY' : (s === 'warn' ? 'VAROVÁNÍ' : 'V POŘÁDKU');
+            let sectionText = "";
+            document.querySelectorAll('.test-row').forEach(row => {
+                if(row.querySelector('.status-btn.active').dataset.status === s) {
+                    const name = row.querySelector('span').innerText;
+                    const detail = getRowDetail(row);
+                    sectionText += `- ${name} ${detail ? '('+detail+')' : ''}\n`;
+                }
+            });
+            if(sectionText) text += `${label}:\n${sectionText}\n`;
+        });
+        navigator.clipboard.writeText(text);
+        alert('Text zkopírován do schránky.');
+    }
+
+    function resetAll() {
+        if(confirm("Vymazat vše a začít znovu?")) {
+            renderTests();
+            document.querySelectorAll('.edit-input').forEach(input => input.value = '');
+            document.getElementById('barcode').style.display = "none";
+            updateTime();
+        }
+    }
+
+    function updateTime() {
+        const now = new Date();
+        document.getElementById('date-box').innerText = now.toLocaleDateString('cs-CZ', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' CET';
+    }
+
+    updateTime();
+    renderTests();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="neo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webový FTP Správce</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'neo-bg': '#fffdf5',
+                        'neo-black': '#1a1a1a',
+                        'neo-blue': '#3b82f6',
+                        'neo-yellow': '#ffda47',
+                        'neo-red': '#ef4444',
+                        'neo-green': '#22c55e',
+                    },
+                    fontFamily: {
+                        'display': ['"Space Grotesk"', 'sans-serif'],
+                        'body': ['"Inter"', 'sans-serif'],
+                        'mono': ['"Space Mono"', 'monospace'],
+                    },
+                    boxShadow: {
+                        'neo': '4px 4px 0px 0px #1a1a1a',
+                        'neo-sm': '2px 2px 0px 0px #1a1a1a',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #fffdf5; font-family: 'Inter', sans-serif; color: #1a1a1a; }
+        .neo-card { background: white; border: 2px solid #1a1a1a; border-radius: 16px; box-shadow: 4px 4px 0px 0px #1a1a1a; }
+        .neo-btn { border: 2px solid #1a1a1a; font-weight: 800; text-transform: uppercase; padding: 0.5rem 1rem; border-radius: 10px; background: white; box-shadow: 3px 3px 0px 0px #1a1a1a; transition: all 0.1s; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 0; }
+        .neo-input { border: 2px solid #1a1a1a; padding: 0.75rem; border-radius: 12px; width: 100%; font-family: 'Space Grotesk', sans-serif; }
+        .neo-input:focus { outline: none; box-shadow: 4px 4px 0px 0px #3b82f6; }
+        .file-item { border-bottom: 2px solid #f3f4f6; transition: background 0.1s; }
+        .file-item:hover { background-color: #f9fafb; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <div id="loginScreen" class="flex-grow flex items-center justify-center p-4">
+        <div class="neo-card p-8 w-full max-w-md relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-4 bg-neo-yellow border-b-2 border-black"></div>
+            <h1 class="text-3xl font-bold font-display uppercase tracking-tight mb-2 mt-4 text-center">FTP Login</h1>
+            <p class="text-gray-500 font-bold uppercase text-xs mb-8 text-center">Přístup k souborům</p>
+            
+            <div id="api-status" class="mb-4 text-xs font-mono text-center p-2 bg-gray-100 rounded border border-gray-300 hidden">
+                Kontrola API...
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <input type="text" id="username" class="neo-input" placeholder="Uživatel" required>
+                <input type="password" id="password" class="neo-input" placeholder="Heslo" required>
+                <div id="loginError" class="hidden bg-red-50 border-2 border-red-500 text-red-700 p-3 rounded-xl text-sm font-bold text-center uppercase"></div>
+                <button type="submit" id="loginBtn" class="neo-btn bg-neo-black text-white w-full py-3 hover:bg-gray-800">Připojit se</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="fileManagerScreen" class="hidden flex-col h-screen max-w-7xl mx-auto w-full p-2 md:p-6">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 bg-white border-2 border-black p-4 rounded-2xl shadow-neo">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-neo-blue border-2 border-black rounded-lg flex items-center justify-center text-white font-bold shadow-sm">FTP</div>
+                <h1 class="text-2xl font-bold font-display uppercase">Správce Souborů</h1>
+            </div>
+            <div class="flex gap-2">
+                <button id="refreshBtn" class="neo-btn text-xs">↻</button>
+                <button id="logoutBtn" class="neo-btn bg-red-100 text-red-600 border-red-900 text-xs">Odhlásit</button>
+            </div>
+        </header>
+
+        <div class="flex flex-col md:flex-row gap-4 mb-6">
+            <div class="flex-grow neo-card p-2 px-4 flex items-center overflow-x-auto whitespace-nowrap bg-gray-50">
+                <span class="text-gray-400 font-bold mr-2">PATH:</span>
+                <div id="breadcrumbs" class="flex items-center text-sm font-mono font-bold text-neo-blue"></div>
+            </div>
+            <div class="flex gap-2 shrink-0">
+                <button id="createDirBtn" class="neo-btn bg-neo-yellow text-xs">+ Složka</button>
+                <button id="createFileBtn" class="neo-btn bg-neo-green text-white text-xs">+ Soubor</button>
+            </div>
+        </div>
+
+        <div class="neo-card flex-grow overflow-hidden flex flex-col bg-white">
+            <div class="bg-neo-black text-white p-3 grid grid-cols-12 text-xs font-bold uppercase tracking-wider border-b-2 border-black">
+                <div class="col-span-1 text-center">Typ</div>
+                <div class="col-span-7 md:col-span-6">Název</div>
+                <div class="col-span-2 hidden md:block text-right">Velikost</div>
+                <div class="col-span-4 md:col-span-3 text-right pr-4">Akce</div>
+            </div>
+            <div id="fileList" class="overflow-y-auto flex-grow p-0"></div>
+        </div>
+    </div>
+
+    <div id="editorModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex-col p-4 md:p-8">
+        <div class="bg-white border-4 border-neo-blue w-full h-full max-w-6xl mx-auto rounded-2xl flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-gray-100 border-b-2 border-black p-4 flex justify-between items-center">
+                <span class="font-bold font-mono text-lg bg-white border-2 border-black px-2 py-0.5 rounded" id="editorFileName">file.txt</span>
+                <div class="flex gap-2">
+                    <button id="closeEditorBtn" class="neo-btn bg-gray-200 text-xs">Zavřít</button>
+                    <button id="saveBtn" class="neo-btn bg-neo-blue text-white text-xs">ULOŽIT</button>
+                </div>
+            </div>
+            <textarea id="fileContent" class="flex-grow w-full p-4 font-mono text-sm resize-none outline-none bg-[#fffdf5] text-gray-800" spellcheck="false"></textarea>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'api/system/ftp_proxy.php'; 
+
+        const els = {
+            loginScreen: document.getElementById('loginScreen'),
+            fileManagerScreen: document.getElementById('fileManagerScreen'),
+            loginForm: document.getElementById('loginForm'),
+            loginError: document.getElementById('loginError'),
+            apiStatus: document.getElementById('api-status'),
+            fileList: document.getElementById('fileList'),
+            breadcrumbs: document.getElementById('breadcrumbs'),
+            editorModal: document.getElementById('editorModal'),
+            fileContent: document.getElementById('fileContent'),
+            editorFileName: document.getElementById('editorFileName')
+        };
+        
+        let currentPath = '.';
+        let currentEditingFile = null;
+
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'], i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function apiCall(params, body = null) {
+            const url = new URL(API_URL, window.location.href);
+            Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
+            try {
+                const opts = { method: body ? 'POST' : 'GET', headers: body ? {'Content-Type': 'application/json'} : {} };
+                if (body) opts.body = JSON.stringify(body);
+                
+                const res = await fetch(url, opts);
+                if (res.status === 404) throw new Error("API nenalezeno (404). Zkontrolujte cestu k ftp_proxy.php.");
+                if (res.status === 401) { handleLogout(); throw new Error("Neautorizováno"); }
+                const text = await res.text();
+                try { return JSON.parse(text); } catch(e) { throw new Error("Chyba parsování JSON: " + text.substring(0, 50) + "..."); }
+            } catch (err) {
+                console.error("API Error:", err);
+                return { success: false, error: err.message };
+            }
+        }
+
+        const handleLogin = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.textContent = 'PŘIPOJUJI...'; btn.disabled = true; els.loginError.classList.add('hidden');
+
+            const res = await apiCall({ action: 'login' }, { 
+                username: document.getElementById('username').value, 
+                password: document.getElementById('password').value 
+            });
+            
+            btn.disabled = false; btn.textContent = 'PŘIPOJIT SE';
+
+            if (res.success) {
+                els.loginScreen.style.display = 'none';
+                els.fileManagerScreen.style.display = 'flex';
+                loadFiles('.');
+            } else {
+                els.loginError.textContent = res.error || 'Chyba přihlášení.';
+                els.loginError.classList.remove('hidden');
+            }
+        };
+
+        const handleLogout = async () => {
+            await apiCall({ action: 'logout' });
+            els.fileManagerScreen.style.display = 'none';
+            els.loginScreen.style.display = 'flex';
+            document.getElementById('password').value = '';
+        };
+
+        const loadFiles = async (path) => {
+            currentPath = path;
+            els.fileList.innerHTML = '<div class="flex items-center justify-center h-40 text-gray-400 font-bold uppercase animate-pulse">Načítám...</div>';
+            updateBreadcrumbs(path);
+
+            const res = await apiCall({ action: 'list', path: path });
+
+            if (res.success) {
+                renderFiles(res.files);
+            } else {
+                els.fileList.innerHTML = `<div class="text-red-500 font-bold text-center p-8">Chyba: ${res.error}</div>`;
+            }
+        };
+
+        const renderFiles = (files) => {
+            els.fileList.innerHTML = '';
+            if (currentPath !== '.') {
+                const upDiv = document.createElement('div');
+                upDiv.className = 'file-item cursor-pointer bg-yellow-50 hover:bg-yellow-100 p-3 font-bold text-gray-600 pl-4';
+                upDiv.innerHTML = '↩ ZPĚT';
+                upDiv.onclick = () => { const p = currentPath.split('/'); p.pop(); loadFiles(p.join('/') || '.'); };
+                els.fileList.appendChild(upDiv);
+            }
+
+            if (!files || files.length === 0) { els.fileList.innerHTML += '<div class="text-center p-8 text-gray-400 font-bold uppercase">Prázdno</div>'; return; }
+
+            files.sort((a, b) => (a.type === b.type) ? a.name.localeCompare(b.name) : (a.type === 'dir' ? -1 : 1));
+
+            files.forEach(f => {
+                const div = document.createElement('div');
+                div.className = 'file-item group grid grid-cols-12 gap-2 p-3 items-center';
+                const icon = f.type === 'dir' ? '📁' : '📄';
+                const nameCls = f.type === 'dir' ? 'font-bold cursor-pointer hover:text-neo-blue' : 'font-mono text-gray-700';
+                
+                div.innerHTML = `
+                    <div class="col-span-1 text-center text-xl">${icon}</div>
+                    <div class="col-span-7 md:col-span-6 truncate ${nameCls}">${f.name}</div>
+                    <div class="col-span-2 hidden md:block text-right text-gray-400 font-mono text-xs">${f.type === 'dir' ? '-' : formatSize(f.size)}</div>
+                    <div class="col-span-4 md:col-span-3 text-right flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        ${f.type === 'file' ? `<button class="neo-btn h-6 text-[10px] px-2" onclick="editFile('${f.name}')">EDIT</button>` : ''}
+                        <button class="neo-btn h-6 text-[10px] px-2 text-red-500 border-red-200" onclick="deleteItem('${f.name}')">X</button>
+                    </div>`;
+                
+                if (f.type === 'dir') div.querySelector(`.${nameCls.split(' ')[0]}`).onclick = () => loadFiles((currentPath === '.' ? '' : currentPath + '/') + f.name);
+                els.fileList.appendChild(div);
+            });
+        };
+
+        const updateBreadcrumbs = (path) => {
+            const parts = path === '.' ? [] : path.split('/');
+            let html = `<span class="cursor-pointer hover:underline" onclick="loadFiles('.')">ROOT</span>`;
+            let accum = '';
+            parts.forEach(p => { accum += (accum === '' ? '' : '/') + p; html += ` <span class="text-gray-400">/</span> <span class="cursor-pointer hover:underline" onclick="loadFiles('${accum}')">${p}</span>`; });
+            els.breadcrumbs.innerHTML = html;
+        };
+
+        window.editFile = async (filename) => {
+            const fullPath = (currentPath === '.' ? '' : currentPath + '/') + filename;
+            const res = await apiCall({ action: 'read', path: fullPath });
+            if (res.success) {
+                currentEditingFile = fullPath; els.editorFileName.textContent = filename; els.fileContent.value = res.content; els.editorModal.style.display = 'flex';
+            } else alert("Chyba čtení: " + res.error);
+        };
+        
+        window.deleteItem = async (name) => {
+            if (!confirm(`Smazat ${name}?`)) return;
+            const res = await apiCall({ action: 'delete', path: (currentPath === '.' ? '' : currentPath + '/') + name });
+            if (res.success) loadFiles(currentPath); else alert("Chyba: " + res.error);
+        };
+
+        document.getElementById('saveBtn').onclick = async () => {
+            if (!currentEditingFile) return;
+            const res = await apiCall({ action: 'write', path: currentEditingFile }, { content: els.fileContent.value });
+            if (res.success) { els.editorModal.style.display = 'none'; loadFiles(currentPath); } else alert("Chyba: " + res.error);
+        };
+
+        document.getElementById('createFileBtn').onclick = async () => {
+            const name = prompt("Název souboru:"); if(!name) return;
+            await apiCall({ action: 'write', path: (currentPath === '.' ? '' : currentPath + '/') + name }, { content: '' });
+            loadFiles(currentPath);
+        };
+        
+        document.getElementById('createDirBtn').onclick = async () => {
+            const name = prompt("Název složky:"); if(!name) return;
+            await apiCall({ action: 'mkdir', path: (currentPath === '.' ? '' : currentPath + '/') + name });
+            loadFiles(currentPath);
+        };
+
+        els.loginForm.addEventListener('submit', handleLogin);
+        document.getElementById('logoutBtn').onclick = handleLogout;
+        document.getElementById('refreshBtn').onclick = () => loadFiles(currentPath);
+        document.getElementById('closeEditorBtn').onclick = () => els.editorModal.style.display = 'none';
+
+        (async () => {
+            try {
+                const res = await apiCall({ action: 'check_auth' });
+                if (res && res.loggedIn) { els.loginScreen.style.display = 'none'; els.fileManagerScreen.style.display = 'flex'; loadFiles('.'); }
+            } catch(e) { 
+                els.apiStatus.classList.remove('hidden');
+                els.apiStatus.innerHTML = `⚠️ API Error: ${e.message}`;
+            }
+        })();
+    </script>
+</body>
+</html>
