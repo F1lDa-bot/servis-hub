@@ -513,7 +513,16 @@
                 const isError = type === 'error';
                 const colors = isError ? 'bg-neo-red text-white' : 'bg-neo-green text-neo-black';
                 toast.className = `${colors} border-2 border-neo-black shadow-neo px-6 py-4 font-bold text-sm transform translate-x-full transition-transform duration-300 pointer-events-auto flex items-center gap-3 rounded-lg`;
-                toast.innerHTML = `<span>${isError ? '⚠️' : '✅'}</span> <span>${message}</span>`;
+
+                const iconSpan = document.createElement('span');
+                iconSpan.textContent = isError ? '⚠️' : '✅';
+
+                const messageSpan = document.createElement('span');
+                messageSpan.textContent = message;
+
+                toast.appendChild(iconSpan);
+                toast.appendChild(messageSpan);
+
                 container.appendChild(toast);
                 requestAnimationFrame(() => toast.classList.remove('translate-x-full'));
                 setTimeout(() => { toast.classList.add('translate-x-full'); setTimeout(() => toast.remove(), 300); }, 3000);
