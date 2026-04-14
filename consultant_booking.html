@@ -490,7 +490,8 @@
                 currentSlotsData = data.slots || [];
                 renderSlots(currentSlotsData);
             } catch (e) {
-                list.innerHTML = `<div class="col-span-full text-red-500 font-bold text-center">Chyba: ${e.message}</div>`;
+                list.innerHTML = '<div class="col-span-full text-red-500 font-bold text-center error-container">Chyba: <span></span></div>';
+                list.querySelector('.error-container span').textContent = e.message;
             }
         }
 
