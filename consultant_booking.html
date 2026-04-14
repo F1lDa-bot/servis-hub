@@ -505,7 +505,7 @@
 
             slots.sort((a, b) => a.start_time.localeCompare(b.start_time));
 
-            slots.forEach(slot => {
+            const slotsHtml = slots.map(slot => {
                 const startTime = new Date(slot.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
                 const endTime = new Date(slot.end_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
                 
@@ -581,8 +581,10 @@
                         </div>
                     `;
                 }
-                list.innerHTML += html;
-            });
+                return html;
+            }).join('');
+
+            list.innerHTML = slotsHtml;
         }
 
         async function handleCancelBooking(slotId) {
