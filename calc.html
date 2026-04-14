@@ -1101,9 +1101,9 @@
     }
 
     function highlightMatch(text, term) {
-        if (!term || term.length < 2) return text;
-        const regex = new RegExp(`(${term})`, 'gi');
-        return text.replace(regex, '<mark class="bg-accent-yellow text-main px-0.5 rounded-sm">$1</mark>');
+      if (!term) return text;
+      const regex = new RegExp(`(${term})`, 'gi');
+      return text.replace(regex, '<mark class="bg-yellow-200 dark:bg-yellow-800 text-black dark:text-white rounded px-1">$1</mark>');
     }
 
     function changeTheme(themeName) {
