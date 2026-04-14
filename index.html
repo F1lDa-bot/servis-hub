@@ -1874,7 +1874,7 @@
                 const toast = document.createElement('div');
                 toast.className = 'fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-neo-black text-white px-4 py-2 rounded-lg font-bold shadow-neo-lg z-[100] animate-bounce';
                 toast.style.animationDuration = '0.5s';
-                toast.innerHTML = `✅ ${message}`;
+                toast.textContent = `✅ ${message}`;
                 document.body.appendChild(toast);
                 setTimeout(() => toast.remove(), 2000);
             }

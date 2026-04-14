@@ -1,0 +1,4 @@
+## 2024-05-24 - DOM-based XSS via `innerHTML` in Utility Functions
+**Vulnerability:** Found multiple instances of `showToast` utility functions using `.innerHTML` to render API response messages (`res.error` / `res.message`). This allows unauthenticated or authenticated DOM-based XSS if the backend returns unsanitized user-controlled strings.
+**Learning:** This project lacks a global `window.escapeHTML` utility and relies heavily on inline JS script tags inside HTML files. API responses must never be directly injected into the DOM via `innerHTML` because `innerHTML` evaluates `<script>` tags or inline event handlers (e.g. `<img src="x" onerror="alert(1)">`).
+**Prevention:** Always use safe DOM manipulation methods like `document.createElement('div')` and `.textContent = message` or `.innerText` when displaying dynamic data or API responses, instead of relying on string interpolation with `.innerHTML`.
