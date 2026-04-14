@@ -1,0 +1,1 @@
+2026-04-14, XSS via innerHTML in prohlizec.html, Prevent XSS by using textContent and createElement instead of innerHTML for displaying dynamic strings like error messages., Use textContent for any untrusted data rendering in the DOM.

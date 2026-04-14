@@ -193,7 +193,11 @@
             if (res.success) {
                 renderFiles(res.files);
             } else {
-                els.fileList.innerHTML = `<div class="text-red-500 font-bold text-center p-8">Chyba: ${res.error}</div>`;
+                els.fileList.innerHTML = '';
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'text-red-500 font-bold text-center p-8';
+                errorDiv.textContent = `Chyba: ${res.error}`;
+                els.fileList.appendChild(errorDiv);
             }
         };
 
