@@ -99,10 +99,10 @@
                 document.getElementById('inventoryTable').style.display = 'table';
                 renderTable();
             } else {
-                document.getElementById('loading').innerHTML = 'Chyba v Tabulce: ' + result.message;
+                document.getElementById('loading').textContent = 'Chyba v Tabulce: ' + result.message;
             }
         } catch (error) {
-            document.getElementById('loading').innerHTML = 'Chyba při stahování dat. Zkontrolujte připojení.';
+            document.getElementById('loading').textContent = 'Chyba při stahování dat. Zkontrolujte připojení.';
             console.error(error);
         }
     }
