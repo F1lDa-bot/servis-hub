@@ -1869,36 +1869,25 @@
         function loadDailyTasks() { const savedTasks = localStorage.getItem('dailyTasks'); if (savedTasks) { dailyTasks = JSON.parse(savedTasks); } }
         
         function parseCSV(csvText) { 
-            const lines = csvText.trim().split(/\r\n|\n/); 
+            const lines = csvText.split('\n');
             const data = []; 
-            const regex = /("([^"]|"")*"|[^,]*)(,|$)/g; 
+            const headers = lines[0].split(';');
             for (let i = 1; i < lines.length; i++) { 
-                const line = lines[i]; 
-                if (!line.trim()) continue; 
-                let values = []; 
-                let match; 
-                regex.lastIndex = 0; 
-                while (match = regex.exec(line)) { 
-                    let value = match[1]; 
-                    if (value.startsWith('"') && value.endsWith('"')) { 
-                        value = value.slice(1, -1).replace(/""/g, '"'); 
-                    } 
-                    values.push(value.trim()); 
-                    if (match[3] === '') break; 
-                } 
+                if (!lines[i].trim()) continue;
+                const values = lines[i].split(';');
                 data.push({ 
-                    sku: values[0] || '', 
-                    category: values[1] || '', 
-                    internal: values[2] || '', 
-                    external: values[3] || '', 
-                    bonus: values[4] || '0', 
-                    ukony: values[5] || '0', 
-                    ukony_iwant: values[10] || '0',
-                    devices: values[6] || '', 
-                    price1: values[7] || '', 
-                    price2: values[8] || '', 
-                    mask: values[9] || ''    
-}); 
+                    sku: values[0] ? values[0].trim() : '',
+                    category: values[1] ? values[1].trim() : '',
+                    internal: values[2] ? values[2].trim() : '',
+                    external: values[3] ? values[3].trim() : '',
+                    bonus: values[4] ? values[4].trim() : '0',
+                    ukony: values[5] ? values[5].trim() : '0',
+                    ukony_iwant: values[10] ? values[10].trim() : '0',
+                    devices: values[6] ? values[6].trim() : '',
+                    price1: values[7] ? values[7].trim() : '',
+                    price2: values[8] ? values[8].trim() : '',
+                    mask: values[9] ? values[9].trim() : ''
+                });
             } 
             return data; 
         }
