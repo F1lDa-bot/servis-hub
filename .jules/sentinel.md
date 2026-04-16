@@ -1,0 +1,4 @@
+## 2024-04-16 - Prevent Stored XSS in dynamic DOM element creation
+**Vulnerability:** Untrusted fields from the JSON backend like `bug.description`, `bug.user`, `bug.admin_response`, and `bug.context` were directly injected into HTML via template literals inside `div.innerHTML = \`...\``. This pattern exposes the application to stored XSS vulnerabilities.
+**Learning:** `innerHTML` executes inline scripts and renders user-controlled strings as markup. In a codebase that doesn't have a common `escapeHTML` helper, raw injection becomes common and risky.
+**Prevention:** Rather than parsing everything into a template literal assigned to `innerHTML`, safely render placeholders without text content in the `innerHTML` string, and then explicitly assign dynamic data to those elements safely via DOM querying and `.textContent`.
