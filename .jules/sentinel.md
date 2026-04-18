@@ -1,0 +1,4 @@
+## 2025-02-18 - XSS in admin_bugs.html
+**Vulnerability:** Stored XSS in `createCard` function in `admin_bugs.html` where user-controlled inputs (`bug.description`, `bug.user`, `bug.admin_response`, `bug.context`) were concatenated directly into an HTML string and inserted via `innerHTML`.
+**Learning:** `innerHTML` is inherently unsafe for dynamic data insertion in this vanilla JS stack without dedicated sanitization. Using template literals for structure is fine, but content insertion must use `textContent`. Even inline event handlers (e.g. `onclick=updateBugStatus('${bug.id}')`) can be exploited if the interpolated parameter is malicious and not escaped.
+**Prevention:** Construct the HTML skeleton via `innerHTML` with empty placeholders. Then use DOM selectors (`querySelector`) and the `textContent` property to safely populate text data. Bind events securely using `addEventListener()` instead of inline handlers.
