@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalendář Technika</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'neo-bg': '#fffdf5',
+                        'neo-black': '#1a1a1a',
+                        'neo-yellow': '#ffda47',
+                        'neo-red': '#ff6b6b',
+                        'neo-blue': '#3b82f6',
+                        'neo-green': '#22c55e',
+                        'neo-orange': '#f97316',
+                    },
+                    fontFamily: {
+                        'display': ['"Space Grotesk"', 'sans-serif'],
+                        'body': ['"Inter"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neo': '4px 4px 0px 0px rgba(26,26,26,1)',
+                        'neo-sm': '2px 2px 0px 0px rgba(26,26,26,1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #fffdf5; font-family: 'Inter', sans-serif; }
+
+        .neo-card {
+            background: white; border: 2px solid #1a1a1a; border-radius: 16px;
+            box-shadow: 4px 4px 0px 0px #1a1a1a;
+        }
+
+        .neo-btn {
+            border: 2px solid #1a1a1a; font-weight: 800; text-transform: uppercase;
+            padding: 0.5rem 1rem; border-radius: 12px; box-shadow: 2px 2px 0px 0px #1a1a1a;
+            transition: all 0.1s; cursor: pointer;
+        }
+        .neo-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 4px 4px 0px 0px #1a1a1a; }
+        .neo-btn:active:not(:disabled) { transform: translate(0,0); box-shadow: 0 0 0 0; }
+        .neo-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; background: #e5e7eb; }
+
+        .day-cell {
+            background: white; border: 2px solid #1a1a1a; height: 3.5rem; display: flex;
+            align-items: center; justify-content: center; font-weight: 800; font-family: 'Space Grotesk', monospace;
+            transition: all 0.2s; cursor: pointer; border-radius: 8px;
+        }
+        .day-cell:hover { background-color: #ffda47; transform: scale(1.05); z-index: 10; }
+
+        .has-slots { background-color: #d1fae5; color: #065f46; }
+        .fully-booked {
+            background-color: #fee2e2; color: #991b1b;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(255,255,255,0.5) 5px, rgba(255,255,255,0.5) 10px);
+        }
+        .selected-date {
+            background-color: #3b82f6 !important; color: white !important;
+            box-shadow: 3px 3px 0px 0px #1a1a1a; transform: translate(-2px, -2px); border-color: #1a1a1a;
+        }
+
+        .slot-item {
+            border: 2px solid #1a1a1a; background: white; border-radius: 12px; padding: 1rem;
+            box-shadow: 2px 2px 0px 0px rgba(0,0,0,1); transition: all 0.2s;
+        }
+        .slot-item:hover { box-shadow: 4px 4px 0px 0px #1a1a1a; transform: translateY(-1px); }
+
+        .slot-reserved { border-left: 8px solid #ff6b6b; }
+        .slot-internal { border-left: 8px solid #f97316; }
+        .slot-consultant-created { border-left: 8px solid #a855f7; }
+        .slot-available { border-left: 8px solid #22c55e; }
+
+        .neo-input {
+            border: 2px solid #1a1a1a; padding: 0.5rem; border-radius: 8px; width: 100%;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        header { background-color: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-bottom: 2px solid #1a1a1a; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-neo-black">
+
+     <header class="sticky top-0 z-40 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center gap-4">
+                    <div class="bg-neo-blue border-2 border-neo-black p-2 rounded-xl shadow-neo-sm transform rotate-2">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h1 class="text-2xl font-display font-bold uppercase tracking-tight hidden sm:block">Kalendář rezervací - technik <span class="text-xs bg-neo-black text-white px-2 py-0.5 rounded-full align-middle ml-1">BETA v 1.0</span></h1>
+                </div>
+                <div class="flex items-center gap-4">
+                     <div id="header-auth-section" class="flex items-center gap-2">
+                        <div class="flex items-center gap-3 bg-white border-2 border-neo-black rounded-full pl-1 pr-4 py-1 shadow-neo-sm">
+                            <div id="user-avatar-circle" class="w-8 h-8 bg-neo-black text-white rounded-full flex items-center justify-center font-bold font-display text-sm uppercase">T</div>
+                            <div class="flex flex-col leading-none justify-center">
+                                <span id="header-user-email" class="text-xs font-bold uppercase max-w-[120px] truncate">Technik</span>
+                                <button onclick="handleLogout()" class="text-[10px] font-bold uppercase text-gray-500 hover:text-neo-red text-left">Odhlásit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="p-4 md:p-8 flex-grow">
+        <div class="max-w-7xl mx-auto neo-card p-6 md:p-10 bg-white relative">
+            <div id="message-container" class="mb-6 hidden">
+                <div id="message-box" class="p-4 border-2 border-black rounded-xl font-bold text-center shadow-neo"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div id="admin-technic-selector-container" class="hidden mb-6 bg-neo-yellow/20 p-4 border-2 border-neo-black rounded-xl shadow-sm">
+                        <label class="block">
+                            <span class="text-xs font-bold uppercase bg-neo-black text-white px-2 py-1 mb-2 inline-block rounded">Admin Režim</span>
+                            <select id="admin-technic-selector" class="neo-input mt-2 cursor-pointer bg-white">
+                                <option value="">Načítám techniky...</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <<div class="flex justify-between items-center mb-6">
+    <div class="flex items-center gap-4">
+        <h2 id="month-title" class="text-3xl font-display font-bold uppercase tracking-tight"></h2>
+        <button onclick="goToToday()" class="text-xs font-bold uppercase bg-neo-yellow px-2 py-1 rounded border-2 border-neo-black shadow-sm hover:-translate-y-0.5 transition-transform">
+            Zpět na dnešní datum
+        </button>
+    </div>
+    <div class="flex gap-2">
+        <button onclick="changeMonth(-1)" class="neo-btn bg-white px-3 py-2">&larr;</button>
+        <button onclick="changeMonth(1)" class="neo-btn bg-white px-3 py-2">&rarr;</button>
+    </div>
+</div>
+
+                    <div class="grid grid-cols-7 text-center font-bold text-sm uppercase tracking-wider mb-4">
+                        <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span class="text-neo-red">So</span><span class="text-neo-red">Ne</span>
+                    </div>
+
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-2 md:gap-3"></div>
+
+                    <div class="mt-10">
+                        <h3 class="font-bold text-xl mb-4 border-l-4 border-neo-blue pl-3 font-display uppercase">Agenda: <span id="selected-date-display" class="text-neo-blue">...</span></h3>
+                        <div id="slots-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="col-span-full p-8 border-2 border-dashed border-gray-300 rounded-2xl text-center text-gray-400 font-bold uppercase">Vyberte den</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1 lg:border-l-2 lg:border-dashed lg:border-gray-200 lg:pl-8 space-y-6">
+                    <h2 class="text-xl font-bold uppercase bg-neo-black text-white px-3 py-1 inline-block rounded shadow-sm">Nástroje</h2>
+                    <div class="bg-blue-50 p-5 rounded-2xl border-2 border-neo-black shadow-neo relative group hover:-translate-y-1 transition-transform">
+                        <h3 class="font-bold text-lg mb-2 font-display uppercase">Přidat slot</h3>
+                        <p class="text-sm mb-4 opacity-75 font-medium">Vytvořit termín pro klienta.</p>
+                        <button id="add-slots-btn" onclick="openAddSlotsModal()" disabled class="neo-btn bg-white w-full hover:bg-blue-100 text-sm">+ Nový slot</button>
+                    </div>
+                <div id="stats-card" class="bg-white p-5 rounded-2xl border-2 border-neo-black shadow-neo hidden transition-all">
+    <h3 class="font-bold text-lg mb-3 font-display uppercase border-b-2 border-gray-100 pb-2">Přehled dne</h3>
+    <div class="space-y-3">
+        <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase text-gray-500">Celkem slotů</span>
+            <span id="stat-total" class="font-black font-mono text-lg">0</span>
+        </div>
+        <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase text-neo-green">Volné</span>
+            <span id="stat-free" class="font-black font-mono text-lg text-neo-green">0</span>
+        </div>
+        <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase text-neo-red">Obsazené</span>
+            <span id="stat-booked" class="font-black font-mono text-lg text-neo-red">0</span>
+        </div>
+
+        <div class="w-full bg-gray-100 rounded-full h-2.5 mt-2 border border-black overflow-hidden relative">
+            <div id="stat-progress" class="bg-neo-blue h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p class="text-[10px] text-center text-gray-400 font-bold uppercase mt-1">Vytíženost: <span id="stat-percent">0%</span></p>
+    </div>
+</div>
+
+<div class="bg-gray-50 p-5 rounded-2xl border-2 border-dashed border-gray-300">
+    <h3 class="font-bold text-sm mb-3 font-display uppercase text-gray-500">Legenda</h3>
+    <div class="space-y-2">
+        <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-neo-green border border-black"></div>
+            <span class="text-xs font-bold uppercase">Volný termín</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-neo-red border border-black"></div>
+            <span class="text-xs font-bold uppercase">Rezervováno pro zákazníka</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-neo-orange border border-black"></div>
+            <span class="text-xs font-bold uppercase">Interní rezervace (Pauza/Servis/GSX)</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-purple-400 border border-black"></div>
+            <span class="text-xs font-bold uppercase">Volný slot od konzultanta</span>
+        </div>
+    </div>
+</div>
+                    <div class="bg-orange-50 p-5 rounded-2xl border-2 border-neo-black shadow-neo relative group hover:-translate-y-1 transition-transform">
+                        <h3 class="font-bold text-lg mb-2 font-display uppercase">Blokace</h3>
+                        <p class="text-sm mb-4 opacity-75 font-medium">Oběd, pauza, servis.</p>
+                        <button id="add-internal-block-btn" onclick="openInternalBlockModal()" disabled class="neo-btn bg-white w-full hover:bg-orange-100 text-sm">+ Interní blok</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reservation-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="neo-card w-full max-w-lg p-8 bg-white border-4 border-neo-blue">
+            <h3 id="reservation-modal-title" class="text-2xl font-bold mb-2 font-display uppercase">Rezervace</h3>
+            <p id="reservation-slot-time" class="text-neo-blue font-mono font-bold mb-6 border-b-2 border-gray-100 pb-2"></p>
+            <form id="reservation-form" class="space-y-4">
+                <input type="hidden" id="reservation-slot-id"><input type="hidden" id="reservation-mode">
+                <div><label class="block text-xs font-bold uppercase mb-1">Jméno</label><input type="text" id="customer-name" required class="neo-input"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs font-bold uppercase mb-1">Email</label><input type="email" id="customer-email" class="neo-input"></div>
+                    <div><label class="block text-xs font-bold uppercase mb-1">Telefon</label><input type="tel" id="customer-phone" required class="neo-input"></div>
+                </div>
+                <div><label class="block text-xs font-bold uppercase mb-1">Poznámky</label><textarea id="customer-notes" rows="3" class="neo-input resize-none"></textarea></div>
+                <div id="reservation-error" class="bg-red-50 border-2 border-red-500 text-red-700 p-2 text-sm hidden font-bold rounded"></div>
+                <div class="flex justify-end gap-3 mt-8 pt-4 border-t-2 border-gray-100">
+                    <button type="button" onclick="closeReservationModal()" class="neo-btn bg-gray-100">Zrušit</button>
+                    <button type="submit" id="reserve-btn" class="neo-btn bg-neo-blue text-white">Potvrdit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-slots-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="neo-card w-full max-w-lg p-8 bg-white border-4 border-neo-green">
+            <h3 class="text-2xl font-bold mb-2 font-display uppercase">Generátor směn</h3>
+            <p id="add-slots-date-display" class="font-mono text-gray-500 mb-6"></p>
+
+            <form id="add-slots-form" class="space-y-4">
+    <div class="p-3 bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl">
+        <label class="block text-xs font-bold uppercase mb-2 text-gray-500">Rozsah generování</label>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-bold uppercase mb-1">Datum Od</label>
+                <input type="date" id="range-start-date" required class="neo-input bg-white">
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase mb-1">Datum Do</label>
+                <input type="date" id="range-end-date" required class="neo-input bg-white">
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <label class="block text-xs font-bold uppercase mb-2">Aplikovat na dny</label>
+        <div class="flex flex-wrap gap-2 select-none">
+            <label class="cursor-pointer"><input type="checkbox" name="weekdays" value="1" checked class="hidden peer"><span class="block px-3 py-1 border-2 border-neo-black rounded hover:bg-gray-100 peer-checked:bg-neo-black peer-checked:text-white font-bold text-sm transition-colors">Po</span></label>
+            <label class="cursor-pointer"><input type="checkbox" name="weekdays" value="2" checked class="hidden peer"><span class="block px-3 py-1 border-2 border-neo-black rounded hover:bg-gray-100 peer-checked:bg-neo-black peer-checked:text-white font-bold text-sm transition-colors">Út</span></label>
+            <label class="cursor-pointer"><input type="checkbox" name="weekdays" value="3" checked class="hidden peer"><span class="block px-3 py-1 border-2 border-neo-black rounded hover:bg-gray-100 peer-checked:bg-neo-black peer-checked:text-white font-bold text-sm transition-colors">St</span></label>
+            <label class="cursor-pointer"><input type="checkbox" name="weekdays" value="4" checked class="hidden peer"><span class="block px-3 py-1 border-2 border-neo-black rounded hover:bg-gray-100 peer-checked:bg-neo-black peer-checked:text-white font-bold text-sm transition-colors">Čt</span></label>
+            <label class="cursor-pointer"><input type="checkbox" name="weekdays" value="5" checked class="hidden peer"><span class="block px-3 py-1 border-2 border-neo-black rounded hover:bg-gray-100 peer-checked:bg-neo-black peer-checked:text-white font-bold text-sm transition-colors">Pá</span></label>
+            <label class="cursor-pointer"><input type="checkbox" name="weekdays" value="6" class="hidden peer"><span class="block px-3 py-1 border-2 border-neo-black rounded hover:bg-gray-100 peer-checked:bg-neo-red peer-checked:text-white font-bold text-sm transition-colors text-neo-red">So</span></label>
+            <label class="cursor-pointer"><input type="checkbox" name="weekdays" value="0" class="hidden peer"><span class="block px-3 py-1 border-2 border-neo-black rounded hover:bg-gray-100 peer-checked:bg-neo-red peer-checked:text-white font-bold text-sm transition-colors text-neo-red">Ne</span></label>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 pt-2 border-t border-gray-200">
+        <div>
+            <label class="block text-xs font-bold uppercase mb-1">Začátek směny</label>
+            <input type="time" id="gen-time-start" required class="neo-input" value="08:00">
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase mb-1">Konec směny</label>
+            <input type="time" id="gen-time-end" required class="neo-input" value="16:00">
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+        <div>
+            <label class="block text-xs font-bold uppercase mb-1">Délka slotu (min)</label>
+            <select id="gen-duration" class="neo-input">
+                <option value="30">30 min</option>
+                <option value="60" selected>60 min</option>
+                <option value="90">90 min</option>
+                <option value="120">120 min</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase mb-1">Pauza mezi (min)</label>
+            <input type="number" id="gen-gap" class="neo-input" value="0" min="0" step="5">
+        </div>
+    </div>
+
+    <div id="add-slots-error" class="text-red-600 font-bold text-sm mt-4 hidden"></div>
+
+    <div class="flex justify-end gap-3 mt-6">
+        <button type="button" onclick="closeAddSlotsModal()" class="neo-btn bg-gray-100">Zrušit</button>
+        <button type="submit" id="add-slots-confirm-btn" class="neo-btn bg-neo-green text-white">Generovat</button>
+    </div>
+</form>
+        </div>
+    </div>
+
+    <div id="internal-block-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="neo-card w-full max-w-xl p-8 bg-white border-4 border-neo-orange">
+        <h3 class="text-2xl font-bold mb-2 font-display uppercase text-neo-orange">Hromadná blokace (Combo)</h3>
+        <p id="internal-block-date-display" class="font-mono text-gray-500 mb-4"></p>
+
+        <form id="internal-block-form" class="space-y-4">
+            <div class="p-3 bg-orange-50 border-2 border-dashed border-orange-200 rounded-xl">
+                <div class="grid grid-cols-2 gap-4 mb-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Datum Od</label>
+                        <input type="date" id="block-range-start" required class="neo-input bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Datum Do</label>
+                        <input type="date" id="block-range-end" required class="neo-input bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-1">Aplikovat na dny</label>
+                    <div class="flex flex-wrap gap-2 select-none">
+                        <label class="cursor-pointer"><input type="checkbox" name="block_weekdays" value="1" checked class="hidden peer"><span class="block px-2 py-1 border border-neo-black rounded hover:bg-white peer-checked:bg-neo-black peer-checked:text-white text-xs font-bold transition-colors">Po</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="block_weekdays" value="2" checked class="hidden peer"><span class="block px-2 py-1 border border-neo-black rounded hover:bg-white peer-checked:bg-neo-black peer-checked:text-white text-xs font-bold transition-colors">Út</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="block_weekdays" value="3" checked class="hidden peer"><span class="block px-2 py-1 border border-neo-black rounded hover:bg-white peer-checked:bg-neo-black peer-checked:text-white text-xs font-bold transition-colors">St</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="block_weekdays" value="4" checked class="hidden peer"><span class="block px-2 py-1 border border-neo-black rounded hover:bg-white peer-checked:bg-neo-black peer-checked:text-white text-xs font-bold transition-colors">Čt</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="block_weekdays" value="5" checked class="hidden peer"><span class="block px-2 py-1 border border-neo-black rounded hover:bg-white peer-checked:bg-neo-black peer-checked:text-white text-xs font-bold transition-colors">Pá</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="block_weekdays" value="6" class="hidden peer"><span class="block px-2 py-1 border border-neo-black rounded hover:bg-white peer-checked:bg-neo-red peer-checked:text-white text-xs font-bold transition-colors text-neo-red">So</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="block_weekdays" value="0" class="hidden peer"><span class="block px-2 py-1 border border-neo-black rounded hover:bg-white peer-checked:bg-neo-red peer-checked:text-white text-xs font-bold transition-colors text-neo-red">Ne</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase mb-2">Seznam blokací pro vybrané dny</label>
+                <div id="internal-blocks-container" class="space-y-2 max-h-[200px] overflow-y-auto pr-2 border-t border-b border-gray-100 py-2">
+                    </div>
+                <button type="button" onclick="addInternalBlockRow()" class="mt-2 text-xs font-bold uppercase text-neo-blue hover:underline flex items-center gap-1">
+                    <span class="text-lg leading-none">+</span> Přidat další čas
+                </button>
+            </div>
+
+            <div id="internal-block-error" class="text-red-600 font-bold text-sm mt-4 hidden"></div>
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" onclick="closeInternalBlockModal()" class="neo-btn bg-gray-100">Zrušit</button>
+                <button type="submit" id="internal-block-confirm-btn" class="neo-btn bg-neo-orange text-white">Vytvořit vše</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <div id="modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+         <div class="neo-card w-full max-w-md p-6 bg-white"><h3 id="modal-title" class="text-2xl font-bold mb-4 font-display uppercase"></h3><div id="modal-content" class="mb-6"></div><div class="flex justify-end gap-2"><button onclick="closeModal()" class="neo-btn bg-gray-100">Zavřít</button><button id="modal-confirm-btn" class="neo-btn bg-neo-red text-white hidden">Potvrdit</button></div></div>
+    </div>
+
+    <div id="auth-modal" class="fixed inset-0 bg-neo-yellow/20 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden">
+        <div class="neo-card w-full max-w-md p-8 bg-white shadow-neo border-2">
+            <h3 class="text-3xl font-bold mb-6 text-center font-display uppercase">Login</h3>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div><label class="block text-xs font-bold uppercase mb-1">Email</label><input type="email" id="login-email" required class="neo-input"></div>
+                <div><label class="block text-xs font-bold uppercase mb-1">Heslo</label><input type="password" id="login-password" required class="neo-input"></div>
+                <div id="login-error" class="bg-red-50 text-red-600 p-2 text-sm font-bold hidden border-2 border-red-500 rounded"></div>
+                <button type="submit" id="login-btn" class="neo-btn bg-neo-black text-white w-full py-3">Vstoupit</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let AUTH_TOKEN = null;
+        let TECHNIC_ID = null;
+        let USER_ROLE = null;
+
+        const BASE_API_URL = "api/";
+        const GET_SLOTS_API_URL = `${BASE_API_URL}technic/technic_get_slots.php`;
+        const GET_RESERVED_DAYS_API_URL = `${BASE_API_URL}technic/technic_get_reserved_days.php`;
+        const ADD_SLOTS_API_URL = `${BASE_API_URL}technic/technic_add_slots.php`;
+        const DELETE_SLOT_API_URL = `${BASE_API_URL}technic/technic_delete_slot.php`;
+        const RESERVATION_API_URL = `${BASE_API_URL}technic/technician_book_slot.php`;
+        const UPDATE_RESERVATION_API_URL = `${BASE_API_URL}technic/technician_update_booking.php`;
+        const CANCEL_BOOKING_API_URL = `${BASE_API_URL}technic/technic_cancel_booking.php`;
+        const CREATE_INTERNAL_BLOCK_API_URL = `${BASE_API_URL}technic/technic_create_internal_block.php`;
+
+        let currentDate = new Date();
+        let selectedDate = null;
+        let dataRefreshInterval = null;
+        let daysWithAvailableSlots = [];
+        let daysFullyBooked = [];
+        const monthNames = ["Leden", "Únor", "Březen", "Duben", "Květen", "Červen", "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec"];
+
+        function showMessage(message, isError = false) {
+            const container = document.getElementById('message-container');
+            const box = document.getElementById('message-box');
+            box.textContent = message;
+            container.classList.remove('hidden');
+            box.className = isError
+                ? 'p-4 border-2 border-red-500 bg-red-50 text-red-700 font-bold text-center shadow-neo rounded-xl'
+                : 'p-4 border-2 border-green-500 bg-green-50 text-green-700 font-bold text-center shadow-neo rounded-xl';
+            setTimeout(() => container.classList.add('hidden'), 5000);
+        }
+
+        function showModal(title, contentHTML, confirmAction = null, confirmText = 'Potvrdit') {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-content').innerHTML = contentHTML;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            if (confirmAction) {
+                confirmBtn.textContent = confirmText;
+                confirmBtn.classList.remove('hidden');
+                confirmBtn.onclick = () => { confirmAction(); closeModal(); };
+            } else { confirmBtn.classList.add('hidden'); }
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modal').classList.add('flex');
+        }
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); document.getElementById('modal').classList.remove('flex'); document.getElementById('modal-content').innerHTML = ''; }
+
+        function openReservationModal(mode, slotData) {
+            document.getElementById('reservation-slot-id').value = slotData.id;
+            document.getElementById('reservation-mode').value = mode;
+            document.getElementById('reservation-slot-time').textContent = `SLOT: ${slotData.timeRange}`;
+            const titleEl = document.getElementById('reservation-modal-title');
+            const btnEl = document.getElementById('reserve-btn');
+            if (mode === 'EDIT') {
+                titleEl.textContent = 'ÚPRAVA REZERVACE'; btnEl.textContent = 'ULOŽIT ZMĚNY';
+                document.getElementById('customer-name').value = slotData.customer_name || '';
+                document.getElementById('customer-email').value = slotData.customer_email || '';
+                document.getElementById('customer-phone').value = slotData.customer_phone || '';
+                document.getElementById('customer-notes').value = slotData.notes || '';
+            } else {
+                titleEl.textContent = 'NOVÁ REZERVACE'; btnEl.textContent = 'POTVRDIT';
+                document.getElementById('customer-name').value = ''; document.getElementById('customer-email').value = ''; document.getElementById('customer-phone').value = ''; document.getElementById('customer-notes').value = '';
+            }
+            document.getElementById('reservation-error').classList.add('hidden');
+            document.getElementById('reservation-modal').classList.remove('hidden'); document.getElementById('reservation-modal').classList.add('flex');
+        }
+        function closeReservationModal() { document.getElementById('reservation-modal').classList.add('hidden'); document.getElementById('reservation-modal').classList.remove('flex'); }
+
+        document.getElementById('reservation-form').onsubmit = async (event) => {
+            event.preventDefault();
+            const slotId = parseInt(document.getElementById('reservation-slot-id').value);
+            const mode = document.getElementById('reservation-mode').value;
+            const name = document.getElementById('customer-name').value.trim();
+            const email = document.getElementById('customer-email').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const notes = document.getElementById('customer-notes').value.trim();
+            const errorBox = document.getElementById('reservation-error');
+            const reserveBtn = document.getElementById('reserve-btn');
+            if (!name || !phone) { errorBox.textContent = "JMÉNO A TELEFON JSOU POVINNÉ."; errorBox.classList.remove('hidden'); return; }
+            errorBox.classList.add('hidden'); reserveBtn.disabled = true; reserveBtn.textContent = 'ZPRACOVÁVÁM...';
+            const targetApiUrl = (mode === 'EDIT') ? UPDATE_RESERVATION_API_URL : RESERVATION_API_URL;
+            const technicId = getTargetTechnicId();
+            try {
+                const data = await fetchApi(targetApiUrl, 'POST', { slotId, technicId, customerName: name, customerEmail: email, customerPhone: phone, notes });
+                closeReservationModal(); showMessage(data.message || `Úspěšně uloženo.`, false); await loadSlotsForDate(selectedDate); await loadReservedDays();
+            } catch (error) { errorBox.textContent = error.message; errorBox.classList.remove('hidden'); } finally { reserveBtn.disabled = false; reserveBtn.textContent = 'POTVRDIT'; }
+        };
+
+function openAddSlotsModal() {
+    if (!selectedDate) { showMessage("VYBERTE DEN V KALENDÁŘI!", true); return; }
+    document.getElementById('range-start-date').value = selectedDate;
+
+    const d = new Date(selectedDate);
+    const lastDayOfMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    const lastDayStr = lastDayOfMonth.toISOString().split('T')[0];
+
+    document.getElementById('range-end-date').value = lastDayStr;
+
+    document.getElementById('add-slots-date-display').textContent = `Nastavení hromadného generování`;
+    document.getElementById('add-slots-error').classList.add('hidden');
+    document.getElementById('add-slots-modal').classList.remove('hidden');
+    document.getElementById('add-slots-modal').classList.add('flex');
+}
+function closeAddSlotsModal() {
+    document.getElementById('add-slots-modal').classList.add('hidden');
+    document.getElementById('add-slots-modal').classList.remove('flex');
+}
+
+document.getElementById('add-slots-form').onsubmit = async (event) => {
+    event.preventDefault();
+
+    const startDateStr = document.getElementById('range-start-date').value;
+    const endDateStr = document.getElementById('range-end-date').value;
+
+    const timeStart = document.getElementById('gen-time-start').value;
+    const timeEnd = document.getElementById('gen-time-end').value;
+    const duration = parseInt(document.getElementById('gen-duration').value);
+    const gap = parseInt(document.getElementById('gen-gap').value) || 0;
+
+    const errorBox = document.getElementById('add-slots-error');
+    const confirmBtn = document.getElementById('add-slots-confirm-btn');
+
+    const selectedWeekdays = Array.from(document.querySelectorAll('input[name="weekdays"]:checked')).map(cb => parseInt(cb.value));
+
+    if (!startDateStr || !endDateStr || !timeStart || !timeEnd) {
+        errorBox.textContent = "Vyplňte všechna pole."; errorBox.classList.remove('hidden'); return;
+    }
+
+    if (startDateStr > endDateStr) {
+        errorBox.textContent = "Datum 'Do' musí být až po datu 'Od'."; errorBox.classList.remove('hidden'); return;
+    }
+
+    if (timeStart >= timeEnd) {
+        errorBox.textContent = "Čas konce směny musí být po začátku."; errorBox.classList.remove('hidden'); return;
+    }
+
+    if (selectedWeekdays.length === 0) {
+        errorBox.textContent = "Vyberte alespoň jeden den v týdnu."; errorBox.classList.remove('hidden'); return;
+    }
+
+    let slotsToCreate = [];
+    let loopDate = new Date(startDateStr);
+    const finalDate = new Date(endDateStr);
+
+    const formatToApiTime = (d) => {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    };
+
+    while (loopDate <= finalDate) {
+        const currentDayOfWeek = loopDate.getDay();
+        if (selectedWeekdays.includes(currentDayOfWeek)) {
+            const currentDateStr = loopDate.toISOString().split('T')[0];
+            let currentSlotTime = new Date(`${currentDateStr}T${timeStart}:00`);
+            const endLimitTime = new Date(`${currentDateStr}T${timeEnd}:00`);
+
+            while (currentSlotTime < endLimitTime) {
+                let slotEndTime = new Date(currentSlotTime.getTime() + duration * 60000);
+                if (slotEndTime > endLimitTime) break;
+
+                slotsToCreate.push({
+                    start: formatToApiTime(currentSlotTime),
+                    end: formatToApiTime(slotEndTime)
+                });
+                currentSlotTime = new Date(slotEndTime.getTime() + gap * 60000);
+            }
+        }
+        loopDate.setDate(loopDate.getDate() + 1);
+    }
+
+    if (slotsToCreate.length === 0) {
+        errorBox.textContent = "S tímto nastavením nebyly vygenerovány žádné sloty."; errorBox.classList.remove('hidden'); return;
+    }
+
+    errorBox.classList.add('hidden');
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = `GENERUJI (${slotsToCreate.length})...`;
+
+    try {
+        const data = await fetchApi(ADD_SLOTS_API_URL, 'POST', { technicId: getTargetTechnicId(), slots: slotsToCreate });
+
+        closeAddSlotsModal();
+        showMessage(data.message || `Úspěch. Vygenerováno ${slotsToCreate.length} slotů.`, false);
+        await loadSlotsForDate(selectedDate);
+        await loadReservedDays();
+
+    } catch (error) {
+        errorBox.textContent = error.message; errorBox.classList.remove('hidden');
+    } finally {
+        confirmBtn.disabled = false; confirmBtn.textContent = 'GENEROVAT';
+    }
+};
+
+function createBlockRowHTML(start = '12:00', end = '12:30') {
+    return `
+        <div class="grid grid-cols-10 gap-2 items-end block-row bg-gray-50 p-2 rounded border border-gray-200">
+            <div class="col-span-3"><label class="text-[9px] font-bold uppercase text-gray-400">Od</label><input type="time" class="neo-input p-1 text-xs h-8 block-start bg-white" value="${start}" required></div>
+            <div class="col-span-3"><label class="text-[9px] font-bold uppercase text-gray-400">Do</label><input type="time" class="neo-input p-1 text-xs h-8 block-end bg-white" value="${end}" required></div>
+            <div class="col-span-3"><label class="text-[9px] font-bold uppercase text-gray-400">Důvod</label><input type="text" class="neo-input p-1 text-xs h-8 block-reason bg-white" value="Pauza" placeholder="..."></div>
+            <div class="col-span-1 flex justify-center"><button type="button" onclick="this.closest('.block-row').remove()" class="text-red-400 hover:text-red-600 font-bold text-xl leading-none">&times;</button></div>
+        </div>
+    `;
+}
+
+function addInternalBlockRow() {
+    document.getElementById('internal-blocks-container').insertAdjacentHTML('beforeend', createBlockRowHTML());
+}
+function openInternalBlockModal() {
+    if (!selectedDate) { showMessage("VYBERTE DEN!", true); return; }
+    document.getElementById('block-range-start').value = selectedDate;
+    const d = new Date(selectedDate);
+    const lastDayOfMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    document.getElementById('block-range-end').value = lastDayOfMonth.toISOString().split('T')[0];
+
+    const container = document.getElementById('internal-blocks-container');
+    container.innerHTML = '';
+    addInternalBlockRow();
+
+    document.getElementById('internal-block-date-display').textContent = `Nastavení hromadných blokací`;
+    document.getElementById('internal-block-error').classList.add('hidden');
+    document.getElementById('internal-block-modal').classList.remove('hidden');
+    document.getElementById('internal-block-modal').classList.add('flex');
+}
+
+function closeInternalBlockModal() {
+    document.getElementById('internal-block-modal').classList.add('hidden');
+    document.getElementById('internal-block-modal').classList.remove('flex');
+}
+
+document.getElementById('internal-block-form').onsubmit = async (event) => {
+    event.preventDefault();
+    const errorBox = document.getElementById('internal-block-error');
+    const confirmBtn = document.getElementById('internal-block-confirm-btn');
+    const startDateStr = document.getElementById('block-range-start').value;
+    const endDateStr = document.getElementById('block-range-end').value;
+    const selectedWeekdays = Array.from(document.querySelectorAll('input[name="block_weekdays"]:checked')).map(cb => parseInt(cb.value));
+
+    const rows = document.querySelectorAll('.block-row');
+    let rowTemplates = [];
+
+    for (let row of rows) {
+        const start = row.querySelector('.block-start').value;
+        const end = row.querySelector('.block-end').value;
+        const reason = row.querySelector('.block-reason').value.trim();
+
+        if (!start || !end) continue;
+        if (start >= end) {
+            errorBox.textContent = `Chyba času ${start}-${end}: Konec musí být po začátku.`; errorBox.classList.remove('hidden'); return;
+        }
+        rowTemplates.push({ start, end, reason });
+    }
+
+    if (rowTemplates.length === 0) {
+        errorBox.textContent = "Přidejte alespoň jeden čas blokace."; errorBox.classList.remove('hidden'); return;
+    }
+    if (startDateStr > endDateStr) {
+        errorBox.textContent = "Datum 'Do' musí být až po datu 'Od'."; errorBox.classList.remove('hidden'); return;
+    }
+    if (selectedWeekdays.length === 0) {
+        errorBox.textContent = "Vyberte alespoň jeden den v týdnu."; errorBox.classList.remove('hidden'); return;
+    }
+    let blocksData = [];
+    let loopDate = new Date(startDateStr);
+    const finalDate = new Date(endDateStr);
+
+    while (loopDate <= finalDate) {
+        const currentDayOfWeek = loopDate.getDay();
+        if (selectedWeekdays.includes(currentDayOfWeek)) {
+            const currentDateStr = loopDate.toISOString().split('T')[0];
+            rowTemplates.forEach(template => {
+                blocksData.push({
+                    startTime: `${currentDateStr} ${template.start}:00`,
+                    endTime: `${currentDateStr} ${template.end}:00`,
+                    reason: template.reason || 'Interní blokace'
+                });
+            });
+        }
+        loopDate.setDate(loopDate.getDate() + 1);
+    }
+
+    if (blocksData.length === 0) {
+        errorBox.textContent = "Žádné blokace nebyly vygenerovány."; errorBox.classList.remove('hidden'); return;
+    }
+
+    errorBox.classList.add('hidden');
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = `UKLÁDÁM (${blocksData.length})...`;
+
+    try {
+        await fetchApi(CREATE_INTERNAL_BLOCK_API_URL, 'POST', { technicId: getTargetTechnicId(), blocks: blocksData });
+
+        closeInternalBlockModal();
+        showMessage(`Úspěch. Vytvořeno ${blocksData.length} blokací.`, false);
+        await loadSlotsForDate(selectedDate);
+        await loadReservedDays();
+
+    } catch (error) {
+        errorBox.textContent = error.message; errorBox.classList.remove('hidden');
+    } finally {
+        confirmBtn.disabled = false; confirmBtn.textContent = 'VYTVOŘIT VŠE';
+    }
+};
+        async function handleDeleteSlot(slotId, isBooked) {
+            if (!AUTH_TOKEN) return;
+            showModal('POTVRZENÍ', `<p class="font-bold text-center">OPRAVDU SMAZAT?</p>`, async () => {
+                try { await fetchApi(DELETE_SLOT_API_URL, 'POST', { slotId }); showMessage("SMAZÁNO."); await loadSlotsForDate(selectedDate); await loadReservedDays(); } catch (error) {}
+            }, "SMAZAT");
+        }
+
+        async function handleCancelBooking(slotId) {
+            if (!AUTH_TOKEN) return;
+            showModal('ZRUŠIT REZERVACI', '<p class="font-bold text-center">ZRUŠIT REZERVACI?</p>', async () => {
+                try { await fetchApi(CANCEL_BOOKING_API_URL, 'POST', { slotId }); showMessage("Zrušeno."); await loadSlotsForDate(selectedDate); await loadReservedDays(); } catch (error) {}
+            }, "ZRUŠIT");
+        }
+
+        function handleLogout() { if (dataRefreshInterval) clearInterval(dataRefreshInterval); localStorage.removeItem('technic_auth_token'); AUTH_TOKEN = null; window.location.reload(); }
+        function showAuthModal() { document.getElementById('auth-modal').classList.remove('hidden'); document.getElementById('auth-modal').classList.add('flex'); }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errorBox = document.getElementById('login-error');
+            const loginBtn = document.getElementById('login-btn');
+            errorBox.classList.add('hidden'); loginBtn.disabled = true; loginBtn.textContent = 'OVĚŘOVÁNÍ...';
+            try {
+                const data = await fetchApi(`${BASE_API_URL}auth/login.php`, 'POST', { email, password }, false);
+                if (data.token && data.user && (data.user.role === 'technik' || data.user.role === 'admin')) {
+                    AUTH_TOKEN = data.token; TECHNIC_ID = data.user.id; USER_ROLE = data.user.role;
+                    localStorage.setItem('technic_auth_token', data.token);
+                    document.getElementById('header-user-email').textContent = data.user.email;
+                    document.getElementById('auth-modal').classList.add('hidden'); document.getElementById('auth-modal').classList.remove('flex');
+                    showMessage(`Vítejte, ${data.user.first_name || email}!`, false); initCalendar();
+                } else { throw new Error('Nedostatečná oprávnění.'); }
+            } catch (error) { errorBox.textContent = error.message; errorBox.classList.remove('hidden'); } finally { loginBtn.disabled = false; loginBtn.textContent = 'VSTOUPIT'; }
+        }
+
+        async function fetchApi(url, method = 'GET', data = null, requireAuth = true) {
+            if (requireAuth && !AUTH_TOKEN) { showAuthModal(); throw new Error("Missing Auth Token"); }
+            const options = { method: method, headers: { 'Content-Type': 'application/json' } };
+            if (requireAuth) options.headers['Authorization'] = `Bearer ${AUTH_TOKEN}`;
+            if (data && (method === 'POST' || method === 'DELETE')) options.body = JSON.stringify(data);
+            try {
+                const response = await fetch(url, options);
+                const responseText = await response.text();
+                let responseData = {}; try { responseData = JSON.parse(responseText); } catch (e) {}
+                if (!response.ok) { if (requireAuth && response.status === 401) { handleLogout(); } throw new Error(responseData.message || `API chyba: ${response.status}`); }
+                return responseData;
+            } catch (error) { if (!error.message.includes('401')) showMessage(error.message, true); throw error; }
+        }
+
+        async function loadReservedDays() {
+            if (!AUTH_TOKEN) return;
+            const year = currentDate.getFullYear(); const month = currentDate.getMonth() + 1;
+            try {
+                const data = await fetchApi(`${GET_RESERVED_DAYS_API_URL}?year=${year}&month=${month}&technicId=${getTargetTechnicId()}`);
+                daysWithAvailableSlots = data.days_with_available_slots || []; daysFullyBooked = data.days_fully_booked || [];
+                renderCalendar();
+            } catch (error) { daysWithAvailableSlots = []; daysFullyBooked = []; renderCalendar(); }
+        }
+
+        async function loadSlotsForDate(dateString) {
+            if (!AUTH_TOKEN) return;
+            const list = document.getElementById('slots-list');
+            list.innerHTML = '<div class="col-span-full p-8 text-center"><div class="inline-block w-8 h-8 border-4 border-t-blue-600 border-gray-200 rounded-full animate-spin"></div></div>';
+            document.getElementById('selected-date-display').textContent = formatDate(dateString, true);
+            document.getElementById('add-slots-btn').disabled = false; document.getElementById('add-internal-block-btn').disabled = false;
+            try {
+                const data = await fetchApi(`${GET_SLOTS_API_URL}?technicId=${getTargetTechnicId()}&date=${dateString}`);
+                renderSlots(data.slots || []);
+            } catch (error) { list.innerHTML = '<p class="text-neo-red font-bold text-center uppercase">Chyba načítání slotů.</p>'; }
+        }
+        function goToToday() {
+    const today = new Date();
+    currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    renderCalendar();
+
+    const dateString = today.toISOString().split('T')[0];
+    handleDayClick(document.querySelector(`[data-date='${dateString}']`), dateString);
+    loadReservedDays();
+}
+        function renderSlots(slots) {
+            const list = document.getElementById('slots-list');
+            list.innerHTML = '';
+
+            if (slots.length === 0) {
+                list.innerHTML = '<div class="col-span-full text-gray-400 font-bold uppercase text-center p-8 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50">Žádné sloty pro tento den</div>';
+                return;
+            }
+    const statsCard = document.getElementById('stats-card');
+
+    if (slots.length > 0) {
+        statsCard.classList.remove('hidden');
+
+        const total = slots.length;
+        const booked = slots.filter(s => s.customer_name).length;
+        const free = total - booked;
+        const percent = Math.round((booked / total) * 100);
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-free').textContent = free;
+        document.getElementById('stat-booked').textContent = booked;
+        document.getElementById('stat-percent').textContent = `${percent}%`;
+
+        const progressBar = document.getElementById('stat-progress');
+        progressBar.style.width = `${percent}%`;
+
+        if (percent < 50) progressBar.className = 'bg-neo-green h-2.5 transition-all duration-500';
+        else if (percent < 80) progressBar.className = 'bg-neo-yellow h-2.5 transition-all duration-500';
+        else progressBar.className = 'bg-neo-red h-2.5 transition-all duration-500';
+
+    } else {
+        statsCard.classList.add('hidden');
+    }
+            let slotsHtml = '';
+            slots.forEach(slot => {
+                const isReserved = !!slot.customer_name;
+                const isInternal = isReserved && slot.customer_email === 'internal@system.local';
+                const isConsultantCreated = !isReserved && slot.created_by_consultant_id;
+                const slotId = slot.id;
+                const startTime = formatTime(slot.start_time);
+                const endTime = formatTime(slot.end_time);
+
+                const slotData = { id: slotId, timeRange: `${startTime} - ${endTime}`, customer_name: slot.customer_name||'', customer_phone: slot.customer_phone||'', customer_email: slot.customer_email||'', notes: slot.notes||'' };
+
+                let classes = `slot-item relative overflow-hidden flex flex-col justify-between h-full`;
+                let iconSvg = '';
+                if (isInternal) {
+                    classes += ' slot-internal bg-orange-50';
+                    iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 absolute -bottom-2 -right-2 text-orange-200 opacity-50 rotate-12 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" /></svg>`;
+                } else if (isReserved) {
+                    classes += ' slot-reserved bg-red-50';
+                    iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 absolute -bottom-2 -right-2 text-red-200 opacity-50 rotate-12 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>`;
+                } else if (isConsultantCreated) {
+                    classes += ' slot-consultant-created bg-purple-50';
+                    iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 absolute -bottom-2 -right-2 text-purple-200 opacity-50 rotate-12 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>`;
+                } else {
+                    classes += ' slot-available bg-green-50';
+                    iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 absolute -bottom-2 -right-2 text-green-200 opacity-50 rotate-12 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+                }
+
+                let detailHtml;
+                let deleteButtonHtml = `<button onclick="handleDeleteSlot(${slotId}, ${isReserved})" class="absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-neo-red hover:bg-white rounded-full border border-transparent hover:border-neo-black transition-all z-20 text-lg leading-none">&times;</button>`;
+
+                if (isReserved) {
+                    const titleText = isInternal ? 'INTERNÍ BLOK' : 'OBSAZENO';
+                    const titleColor = isInternal ? 'text-neo-orange' : 'text-neo-red';
+                    const rawClientOrReason = isInternal ? (slot.notes || 'Bez popisu') : slot.customer_name;
+                    const clientOrReason = escapeHtml(rawClientOrReason);
+
+                    const phoneCopy = slot.customer_phone ? `<button onclick="copyToClipboard('${slot.customer_phone}')" title="Kopírovat telefon" class="ml-2 text-gray-400 hover:text-neo-blue"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg></button>` : '';
+
+                    const emailDisplay = (!isInternal && slot.customer_email) ?
+                        `<div class="flex items-center mt-1 text-xs text-gray-500 font-mono truncate">
+                            <span class="truncate max-w-[150px]">${slot.customer_email}</span>
+                            <button onclick="copyToClipboard('${slot.customer_email}')" title="Kopírovat email" class="ml-2 text-gray-400 hover:text-neo-blue flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg></button>
+                         </div>` : '';
+
+                    detailHtml = `
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2 mb-2">
+                                <p class="text-[10px] font-black uppercase ${titleColor} tracking-widest bg-white inline-block px-1 rounded border border-black">${titleText}</p>
+                            </div>
+                            <p class="font-black text-2xl font-mono text-neo-black tracking-tighter">${startTime} - ${endTime}</p>
+
+                            <div class="mt-3 pl-2 border-l-2 border-gray-300">
+                                <p class="font-bold text-sm text-gray-800 uppercase truncate" title="${clientOrReason}">${clientOrReason}</p>
+                                ${!isInternal ? `<div class="flex items-center mt-1 text-xs font-mono text-gray-600 font-bold">${slot.customer_phone || '-'}${phoneCopy}</div>` : ''}
+                                ${emailDisplay}
+                            </div>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-2 relative z-10">
+                            <button onclick='openReservationModal("EDIT", ${JSON.stringify(slotData).replace(/'/g, "\\'")})' class="neo-btn bg-white py-1.5 px-2 text-[10px] hover:bg-blue-50 flex items-center justify-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                UPRAVIT
+                            </button>
+                            <button onclick='handleCancelBooking(${slotId})' class="neo-btn bg-white py-1.5 px-2 text-[10px] hover:bg-red-50 text-red-600 border-red-200 flex items-center justify-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                                ZRUŠIT
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    let label = isConsultantCreated ? '<span class="text-purple-600">VOLNO (KONZULTANT)</span>' : '<span class="text-green-600">VOLNO</span>';
+                    detailHtml = `
+                        <div class="relative z-10">
+                            <p class="text-[10px] font-black uppercase mb-1 tracking-widest bg-white inline-block px-1 rounded border border-black">${label}</p>
+                            <p class="font-black text-2xl font-mono text-neo-black mb-1 tracking-tighter">${startTime} - ${endTime}</p>
+                            <p class="text-xs text-gray-400 font-bold uppercase mb-4">Připraveno k rezervaci</p>
+                        </div>
+                        <button onclick='openReservationModal("CREATE", {id: ${slotId}, timeRange: "${startTime} - ${endTime}"})' class="neo-btn w-full bg-neo-blue text-white hover:bg-blue-600 text-xs py-2 shadow-sm relative z-10 flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                            REZERVOVAT
+                        </button>
+                    `;
+                }
+                slotsHtml += `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`;
+            });
+            list.innerHTML = slotsHtml;
+        }
+function escapeHtml(text) {
+    if (!text) return '';
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+    function copyToClipboard(text) {
+        if (!text) return;
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(() => {
+                showMessage(`Zkopírováno: ${text}`, false);
+            }).catch(err => {
+                fallbackCopyTextToClipboard(text);
+            });
+        } else {
+            fallbackCopyTextToClipboard(text);
+        }
+    }
+
+    function fallbackCopyTextToClipboard(text) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        try {
+            const successful = document.execCommand('copy');
+            if (successful) {
+                showMessage(`Zkopírováno: ${text}`, false);
+            } else {
+                showMessage('Kopírování se nezdařilo', true);
+            }
+        } catch (err) {
+            showMessage('Chyba při kopírování', true);
+        }
+        document.body.removeChild(textArea);
+    }
+
+        function renderCalendar() {
+            const calendarGrid = document.getElementById('calendar-grid');
+            calendarGrid.innerHTML = '';
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            document.getElementById('month-title').textContent = `${monthNames[month]} ${year}`;
+
+            const firstDayOfMonth = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            let startDay = firstDayOfMonth.getDay();
+            if (startDay === 0) startDay = 6; else startDay -= 1;
+
+            for (let i = 0; i < startDay; i++) {
+                calendarGrid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            }
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const checkDate = new Date(year, month, day);
+
+                let classes = 'day-cell relative';
+                let onclickAttr = `onclick="handleDayClick(this, '${dateString}')"`;
+                let content = `${day}`;
+
+                if (checkDate < today) {
+                    classes += ' bg-gray-100 text-gray-400 cursor-not-allowed opacity-60';
+                    onclickAttr = '';
+                } else {
+                    if (dateString === new Date().toISOString().split('T')[0]) {
+                        classes += ' border-neo-yellow border-4';
+                    }
+
+                    if (daysWithAvailableSlots.includes(dateString)) classes += ' has-slots';
+                    else if (daysFullyBooked.includes(dateString)) classes += ' fully-booked';
+
+                    if (dateString === selectedDate) classes += ' selected-date';
+                }
+
+                calendarGrid.innerHTML += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
+            }
+        }
+
+        function changeMonth(delta) { currentDate.setMonth(currentDate.getMonth() + delta); selectedDate = null; document.getElementById('add-slots-btn').disabled = true; document.getElementById('add-internal-block-btn').disabled = true; document.getElementById('slots-list').innerHTML = ''; loadReservedDays(); }
+        function handleDayClick(element, dateString) { const prevSelected = document.querySelector('.selected-date'); if (prevSelected) prevSelected.classList.remove('selected-date'); selectedDate = dateString; element.classList.add('selected-date'); loadSlotsForDate(dateString); }
+        function formatDate(dateString) { return new Date(dateString).toLocaleDateString('cs-CZ'); }
+        function formatTime(dateTimeString) { return new Date(dateTimeString).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }); }
+        function getTargetTechnicId() { if (USER_ROLE === 'admin') { const selector = document.getElementById('admin-technic-selector'); return parseInt(selector.value) || TECHNIC_ID; } return TECHNIC_ID; }
+
+        async function initAdminControls() {
+            if (USER_ROLE === 'admin') {
+                const container = document.getElementById('admin-technic-selector-container'); const selector = document.getElementById('admin-technic-selector');
+                container.classList.remove('hidden');
+                try {
+                    const data = await fetchApi(`${BASE_API_URL}consultant/consultant_get_technics.php`);
+                    selector.innerHTML = '';
+                    if (data.technics) data.technics.forEach(tech => {
+                        const option = document.createElement('option'); option.value = tech.id; option.textContent = `${tech.first_name} ${tech.last_name}`;
+                        if (tech.id === TECHNIC_ID) option.selected = true; selector.appendChild(option);
+                    });
+                    selector.onchange = () => { selectedDate = null; document.getElementById('slots-list').innerHTML = ''; loadReservedDays(); };
+                } catch (error) { container.classList.add('hidden'); }
+            }
+        }
+
+        function initCalendar() {
+             const today = new Date();
+             currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+             if (USER_ROLE === 'admin') initAdminControls();
+             loadReservedDays(); selectedDate = today.toISOString().split('T')[0];
+             if (dataRefreshInterval) clearInterval(dataRefreshInterval);
+             dataRefreshInterval = setInterval(() => { if (selectedDate && document.visibilityState === 'visible') { loadSlotsForDate(selectedDate); loadReservedDays(); } }, 30000);
+        }
+
+        window.onload = () => {
+             const storedToken = localStorage.getItem('technic_auth_token');
+             if (storedToken) {
+                 AUTH_TOKEN = storedToken;
+                 try {
+                     const payload = JSON.parse(decodeURIComponent(atob(storedToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+                     TECHNIC_ID = payload.data?.id; USER_ROLE = payload.data?.role;
+                     document.getElementById('header-user-email').textContent = payload.data?.email;
+                     initCalendar();
+                 } catch (e) { showAuthModal(); }
+             } else showAuthModal();
+        };
+    </script>
+</body>
+</html>

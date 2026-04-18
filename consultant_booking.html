@@ -433,7 +433,13 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             let startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
-            for (let i = 0; i < startDay; i++) grid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < startDay; i++) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'h-14 bg-gray-100 rounded-lg opacity-50';
+                fragment.appendChild(emptyDiv);
+            }
 
             const todayStr = new Date().toISOString().split('T')[0];
 
@@ -459,8 +465,9 @@
                 div.className = classes;
                 div.textContent = day;
                 div.onclick = () => selectDate(dateStr, div);
-                grid.appendChild(div);
+                fragment.appendChild(div);
             }
+            grid.appendChild(fragment);
         }
 
         function changeMonth(delta) {
@@ -504,6 +511,8 @@
             }
 
             slots.sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+            let slotsHtml = '';
 
             slots.forEach(slot => {
                 const startTime = new Date(slot.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -581,8 +590,9 @@
                         </div>
                     `;
                 }
-                list.innerHTML += html;
+                slotsHtml += html;
             });
+            list.innerHTML = slotsHtml;
         }
 
         async function handleCancelBooking(slotId) {
