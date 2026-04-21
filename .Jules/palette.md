@@ -1,0 +1,3 @@
+## 2024-04-21 - Icon-Only Buttons and Czech Localization
+**Learning:** Across the application's HTML files, many icon-only buttons (particularly using SVGs for close actions or pin icons) lacked `aria-label` or `title` attributes. When adding them, it is important to localize these descriptions into Czech (e.g., "Zavřít" instead of "Close") since the application interface is primarily in Czech. Furthermore, `aria-hidden="true"` should be placed on the inner `<svg>` elements to prevent screen readers from announcing redundant information alongside the button label.
+**Action:** Proactively add `aria-label`, `title`, and `aria-hidden="true"` on SVGs when implementing or enhancing icon-only buttons, ensuring Czech localization is used.
