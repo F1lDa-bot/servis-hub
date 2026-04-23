@@ -1,0 +1,3 @@
+## 2024-05-19 - Accessible icon-only buttons
+**Learning:** Found several icon-only buttons (like mobile menu toggle, modal close buttons, and floating action buttons for scratchpad) lacking accessible names. The `aria-label` and `title` properties improve both screen reader experience and mouse user experience (via tooltip), but the inner `<svg>` must also have `aria-hidden="true"` to prevent redundant reading by screen readers.
+**Action:** When adding accessible names to icon-only buttons, ensure to localize the labels in Czech since it's the primary language of the application. Also systematically hide the inner vector graphics from assistive technologies using `aria-hidden="true"`.
