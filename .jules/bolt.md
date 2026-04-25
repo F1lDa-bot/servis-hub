@@ -1,0 +1,3 @@
+## 2024-05-20 - [Optimize DOM Updates in Loops]
+**Learning:** This codebase frequently uses the anti-pattern `element.innerHTML += '...'` inside rendering loops (e.g., calendar generation, file listing, timelines). This leads to O(N^2) complexity as the browser must serialize and re-parse the element's entire HTML on every loop iteration.
+**Action:** Always refactor these loops to accumulate HTML into a string variable, and either perform a single `element.innerHTML = accumulated` or `element.insertAdjacentHTML('beforeend', accumulated)` after the loop. Note: `insertAdjacentHTML` is safer for existing child nodes with event listeners.
