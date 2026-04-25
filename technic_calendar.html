@@ -870,7 +870,7 @@ document.getElementById('internal-block-form').onsubmit = async (event) => {
                         </button>
                     `;
                 }
-                list.innerHTML += `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`;
+                list.insertAdjacentHTML('beforeend', `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`);
             });
         }
 function escapeHtml(text) {
@@ -937,9 +937,12 @@ function escapeHtml(text) {
             let startDay = firstDayOfMonth.getDay(); 
             if (startDay === 0) startDay = 6; else startDay -= 1; 
 
+            let paddingHtml = '';
             for (let i = 0; i < startDay; i++) {
-                calendarGrid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+                paddingHtml += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
             }
+
+            let daysHtml = '';
             const today = new Date();
             today.setHours(0, 0, 0, 0);
 
@@ -965,8 +968,10 @@ function escapeHtml(text) {
                     if (dateString === selectedDate) classes += ' selected-date';
                 }
 
-                calendarGrid.innerHTML += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
+                daysHtml += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
             }
+
+            calendarGrid.innerHTML = paddingHtml + daysHtml;
         }
         
         function changeMonth(delta) { currentDate.setMonth(currentDate.getMonth() + delta); selectedDate = null; document.getElementById('add-slots-btn').disabled = true; document.getElementById('add-internal-block-btn').disabled = true; document.getElementById('slots-list').innerHTML = ''; loadReservedDays(); }
