@@ -1,0 +1,4 @@
+## 2026-04-26 - Fix Stored XSS in admin_bugs.html
+**Vulnerability:** User-controlled inputs (`bug.context`, `bug.description`, `bug.user`, `bug.admin_response`, `bug.id`) were interpolated directly into the `innerHTML` of the created card elements and into inline `onclick` handlers in `admin_bugs.html` without sanitization.
+**Learning:** This structural HTML generation using template literals within DOM manipulation logic is a common pattern in this application and presents a high risk of Stored XSS, particularly when dealing with lists/cards.
+**Prevention:** Always inject or utilize dedicated `escapeHTML` and `escapeJsString` helpers when generating DOM elements with template literals. Use these helpers defensively on all dynamic attributes or properties, specifically in `innerHTML` or stringly typed `onclick` attributes.
