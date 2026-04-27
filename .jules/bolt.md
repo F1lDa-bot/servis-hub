@@ -1,0 +1,3 @@
+## 2024-05-24 - DOM Thrashing with innerHTML +=
+**Learning:** Found multiple instances of `innerHTML +=` being used inside `for` and `forEach` loops to build UI elements (like calendar grids and booking slot lists) across several files (`consultant_booking.html`, `technic_calendar.html`, `ucet.html`). This forces the browser to serialize, append, and re-parse the DOM repeatedly, causing severe layout thrashing (O(N^2) complexity). Also found loops directly appending elements to the DOM.
+**Action:** Always accumulate HTML strings in a variable before making a single `innerHTML` assignment at the end of the loop. When working with node creation, use `document.createDocumentFragment()` to batch DOM insertions.
