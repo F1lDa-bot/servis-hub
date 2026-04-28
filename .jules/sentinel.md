@@ -1,0 +1,4 @@
+## 2026-04-28 - [HIGH] Fix XSS Vulnerability in Bug Tracker
+**Vulnerability:** Cross-Site Scripting (XSS) via unescaped string interpolation into `innerHTML` in `admin_bugs.html`.
+**Learning:** `admin_bugs.html` was directly inserting `bug.description`, `bug.user`, `bug.context` and `bug.admin_response` into a template string assigned to `div.innerHTML`. Furthermore, inline JS handlers (like `onclick="updateBugStatus('${bug.id}')"`) did not properly encode strings to prevent quote breakout.
+**Prevention:** In JavaScript templates constructing HTML using `innerHTML`, all dynamically supplied data should be escaped using an `escapeHtml` function. Strings injected into inline JS handler arguments within HTML should be carefully encoded (e.g. escaping quotes using hex-encoding or avoiding inline handlers by attaching event listeners).
