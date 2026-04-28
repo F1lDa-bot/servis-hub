@@ -1,0 +1,3 @@
+## 2024-05-18 - Added ARIA labels and `aria-hidden` to SVG icons in buttons
+**Learning:** For icon-only buttons using nested `<svg>` tags, it is a reusable pattern to not only add `aria-label` and `title` to the `<button>` element itself, but also ensure that the inner `<svg>` element has `aria-hidden="true"`. This prevents screen readers from redundantly announcing the image itself, ensuring that only the semantic action label is read to the user. Always use the app's primary language (Czech) for these labels.
+**Action:** When creating or modifying interactive elements that rely solely on icons, proactively check for and add these accessibility attributes to improve keyboard and screen reader usability.
