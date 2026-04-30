@@ -433,9 +433,15 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             let startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
-            for (let i = 0; i < startDay; i++) grid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            let calendarHtml = '';
+            for (let i = 0; i < startDay; i++) calendarHtml += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+
+            if (calendarHtml) {
+                grid.innerHTML = calendarHtml;
+            }
 
             const todayStr = new Date().toISOString().split('T')[0];
+            const fragment = document.createDocumentFragment();
 
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -459,8 +465,9 @@
                 div.className = classes;
                 div.textContent = day;
                 div.onclick = () => selectDate(dateStr, div);
-                grid.appendChild(div);
+                fragment.appendChild(div);
             }
+            grid.appendChild(fragment);
         }
 
         function changeMonth(delta) {
@@ -496,13 +503,13 @@
 
         function renderSlots(slots) {
             const list = document.getElementById('slots-list');
-            list.innerHTML = '';
 
             if (slots.length === 0) {
                 list.innerHTML = '<div class="col-span-full p-8 border-2 border-dashed border-gray-300 rounded-xl text-center text-gray-400 font-bold uppercase">Žádné volné termíny ani rezervace</div>';
                 return;
             }
 
+            let htmlAccumulator = '';
             slots.sort((a, b) => a.start_time.localeCompare(b.start_time));
 
             slots.forEach(slot => {
@@ -581,8 +588,9 @@
                         </div>
                     `;
                 }
-                list.innerHTML += html;
+                htmlAccumulator += html;
             });
+            list.innerHTML = htmlAccumulator;
         }
 
         async function handleCancelBooking(slotId) {
