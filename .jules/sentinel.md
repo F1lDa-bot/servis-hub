@@ -1,0 +1,4 @@
+## 2025-04-30 - Fix JSON XSS in inline event handlers
+**Vulnerability:** XSS via dynamically constructed HTML attribute event handlers when interpolating `JSON.stringify()`.
+**Learning:** Replacing only single quotes with escaped backslashes (e.g. `.replace(/'/g, "\\'")`) inside a single-quoted HTML attribute like `onclick='func(${JSON})'` is flawed. The HTML parser ignores Javascript backslash escapes and interprets the literal quote as the end of the attribute, opening an XSS execution vector.
+**Prevention:** To safely inject a stringified JSON object into an HTML attribute, encode double quotes as `&quot;` (since HTML decodes them back to valid JSON literals for the JS engine), and explicitly replace single quotes with the JavaScript hex escape `\x27` (since `&#39;` would be prematurely HTML-decoded and break the JS string, and `\\'` is ignored by HTML).

@@ -846,7 +846,7 @@ document.getElementById('internal-block-form').onsubmit = async (event) => {
                             </div>
                         </div>
                         <div class="mt-4 grid grid-cols-2 gap-2 relative z-10">
-                            <button onclick='openReservationModal("EDIT", ${JSON.stringify(slotData).replace(/'/g, "\\'")})' class="neo-btn bg-white py-1.5 px-2 text-[10px] hover:bg-blue-50 flex items-center justify-center gap-1">
+                            <button onclick='openReservationModal("EDIT", ${hexEncodeJSON(JSON.stringify(slotData))})' class="neo-btn bg-white py-1.5 px-2 text-[10px] hover:bg-blue-50 flex items-center justify-center gap-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                 UPRAVIT
                             </button>
@@ -881,6 +881,15 @@ function escapeHtml(text) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+function hexEncodeJSON(str) {
+    if (!str) return '';
+    return str.replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "\\x27");
 }
 
     function copyToClipboard(text) {
