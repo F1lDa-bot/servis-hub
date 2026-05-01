@@ -1,0 +1,3 @@
+## $(date +%Y-%m-%d) - Missing ARIA Labels on Icon-Only Buttons
+**Learning:** Found multiple icon-only buttons (like close modals and menus) in `index.html` (e.g. #close-mobile-menu, #close-login-button, #mobile-menu-btn) that lack `aria-label` attributes, which makes them inaccessible to screen readers. Also, the SVG icons themselves lack `aria-hidden="true"`. The app's primary language is Czech, so the labels should be in Czech (e.g., "Zavřít", "Otevřít menu").
+**Action:** Always add localized `aria-label` to `<button>` and `aria-hidden="true"` to inner `<svg>` tags for icon-only buttons across the app's HTML files.
