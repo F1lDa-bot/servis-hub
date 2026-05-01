@@ -1,0 +1,4 @@
+## 2024-05-01 - XSS via innerHTML in admin_bugs.html
+**Vulnerability:** XSS vulnerability in `admin_bugs.html` due to unsanitized interpolation of user-controlled data (`bug.description`, `bug.user`, `bug.context`) directly into `innerHTML` strings.
+**Learning:** This codebase frequently relies on manual DOM construction by building large HTML strings and assigning them to `innerHTML`. This pattern inherently bypasses standard XSS protections and requires explicit sanitization of all dynamic inputs, even those that seem harmless like usernames or IDs.
+**Prevention:** In JavaScript templates, use a robust `escapeHTML` helper function for any user-provided string before injecting it into HTML attributes or text nodes. Alternatively, prefer safer DOM manipulation methods like `textContent` when constructing elements.
