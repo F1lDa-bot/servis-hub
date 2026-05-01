@@ -1,0 +1,3 @@
+## 2024-05-20 - Avoid DOM State Duplication in Cold Paths
+**Learning:** Caching the result of `document.querySelectorAll` in a JavaScript Set (e.g., `this.hiddenIds = new Set()`) for visibility toggles is an anti-pattern. While it technically turns an O(N) DOM query into an O(1) in-memory lookup, this is a micro-optimization for cold paths (like button clicks or initial page load) and introduces severe state desynchronization risks if the DOM structure changes dynamically. The DOM should remain the single source of truth.
+**Action:** Focus performance optimizations on hot paths (e.g., rendering large lists or complex calculations inside loops). For DOM manipulations, prefer batching insertions using `DocumentFragment` rather than state caching.

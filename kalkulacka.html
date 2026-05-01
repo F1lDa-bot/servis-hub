@@ -1730,6 +1730,7 @@
             mostUsedGrid.style.maxWidth = "100%"; 
             mostUsedGrid.innerHTML = '';
 
+            const fragment = document.createDocumentFragment();
             combinedSkus.forEach(sku => {
                 const task = serviceTasksData.find(t => t.sku === sku);
                 if(task) {
@@ -1757,9 +1758,10 @@
                             <span class="text-[10px] font-bold bg-blue-100 text-blue-900 px-1 border border-main">Ú: ${task.ukony}</span>
                             <button class="add-to-calc-btn ml-auto neo-btn bg-accent-blue text-white w-8 h-8 flex items-center justify-center text-lg font-bold rounded hover:bg-blue-600" data-sku="${task.sku}">+</button>
                         </div>`;
-                    mostUsedGrid.appendChild(card);
+                    fragment.appendChild(card);
                 }
             });
+            mostUsedGrid.appendChild(fragment);
         }
 
         function renderQuickFilters() {
@@ -2150,6 +2152,7 @@
         return; 
     }
     
+    const fragment = document.createDocumentFragment();
     filteredData.forEach((task, index) => {
         const card = document.createElement('div');
         card.className = 'neo-box p-5 flex flex-col transition-all hover:shadow-neo-hover hover:-translate-y-1 duration-200 animate-entry';
@@ -2257,8 +2260,9 @@
                     </div>
                 </div>`;
         }
-        tasksGrid.appendChild(card);
+        fragment.appendChild(card);
     });
+    tasksGrid.appendChild(fragment);
 }
         tasksGrid.addEventListener('click', (e) => {
             const pinBtn = e.target.closest('.pin-btn');
