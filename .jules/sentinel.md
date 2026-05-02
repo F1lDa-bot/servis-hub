@@ -1,0 +1,5 @@
+## 2025-02-27 - [XSS] Vulnerable Template String Interpolation in innerHTML
+
+**Vulnerability:** Found multiple XSS vulnerabilities in `admin_bugs.html` caused by directly injecting user-controlled data (`bug.description`, `bug.user`, `bug.admin_response`, `bug.context`) into `innerHTML` strings via template literals. Also, inline event handlers (`onclick`) lacked proper escaping for JSON injection.
+**Learning:** In projects heavily relying on template strings to construct DOM elements, strict and consistent encoding functions must be defined and applied manually because there's no framework (like React or Vue) to auto-escape interpolations. Also, escaping data for inline `onclick` handlers (`escapeInlineJS`) requires specific hex-encoding of single quotes (`\x27`) because standard HTML entity encoding for quotes is vulnerable to premature attribute closure.
+**Prevention:** Always implement and apply an `escapeHtml` function for content within tags, and an `escapeInlineJS` function for data passed as arguments to inline JavaScript event handlers in HTML templates.
