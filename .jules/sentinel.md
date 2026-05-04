@@ -1,0 +1,5 @@
+
+## 2024-05-04 - [Fix XSS via innerHTML with unescaped variables]
+**Vulnerability:** Found an XSS vulnerability in `admin_bugs.html` where properties of `bug` objects (context, description, user, admin_response) were interpolated directly into an `innerHTML` template string. Inline JavaScript attributes (`onclick`) also used unescaped strings (`bug.id`), which could lead to breakout of the attribute context.
+**Learning:** The application heavily uses vanilla JavaScript template literals to build DOM elements. Unescaped interpolation before setting `innerHTML` allows XSS payloads to execute. Standard `escapeHTML` handles text context, but specific hex-encoding (like replacing single quotes with `\x27`) is required when interpolating string arguments into inline JS attributes like `onclick` because HTML entities are decoded before the JS runs, leading to quote-breakouts.
+**Prevention:** Always sanitize data using `escapeHTML` before it enters an `innerHTML` flow, and use a dedicated `escapeJSAttr` for data used within inline HTML event handlers.
