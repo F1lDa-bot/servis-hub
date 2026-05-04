@@ -624,8 +624,8 @@
 
     <div id="login-container" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-accent-yellow/20 backdrop-blur-sm opacity-0 invisible transition-all duration-200">
         <div id="login-card" class="w-full max-w-md relative bg-white border-2 border-main shadow-neo-lg rounded-2xl p-8 transform scale-95 neo-box transition-all duration-300">
-             <button id="close-login-button" class="absolute top-4 right-4 text-main hover:bg-accent-red hover:text-white border-2 border-transparent hover:border-main transition-colors p-1 rounded-md">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+             <button id="close-login-button" aria-label="Zavřít okno přihlášení" title="Zavřít okno přihlášení" class="absolute top-4 right-4 text-main hover:bg-accent-red hover:text-white border-2 border-transparent hover:border-main transition-colors p-1 rounded-md focus-visible:ring-2 focus-visible:ring-main focus-visible:outline-none">
+                <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
             <div class="w-16 h-16 bg-accent-blue border-2 border-main mb-4 flex items-center justify-center shadow-neo mx-auto rounded-xl nav-icon-box">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -712,8 +712,8 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                     Servisní Listy
                 </h2>
-                <button id="close-templates-modal" class="text-white hover:text-red-200 transition-colors">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <button id="close-templates-modal" aria-label="Zavřít šablony" title="Zavřít šablony" class="text-white hover:text-red-200 transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none rounded-md">
+                    <svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
             
