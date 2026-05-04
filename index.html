@@ -419,8 +419,8 @@
                         </div>
                         
                         <div class="flex lg:hidden">
-                            <button id="mobile-menu-btn" class="p-2 border-2 border-neo-black bg-white shadow-neo-sm text-neo-black active:shadow-none active:translate-y-[2px] transition-all rounded-md">
-                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <button id="mobile-menu-btn" aria-label="Otevřít menu" title="Otevřít menu" aria-expanded="false" class="p-2 border-2 border-neo-black bg-white shadow-neo-sm text-neo-black active:shadow-none active:translate-y-[2px] transition-all rounded-md focus-visible:ring-2 focus-visible:ring-neo-blue focus-visible:outline-none">
+                                <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                                 </svg>
                             </button>
@@ -896,8 +896,8 @@
 
     <div id="login-container" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neo-yellow/20 backdrop-blur-sm opacity-0 invisible">
         <div id="login-card" class="w-full max-w-md relative border-2 shadow-neo-lg rounded-2xl p-8 transform scale-95 bg-white transition-all duration-300">
-             <button id="close-login-button" class="absolute top-4 right-4 text-neo-black hover:bg-neo-red hover:text-white border-2 border-transparent hover:border-neo-black transition-colors p-1 rounded-md">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+             <button id="close-login-button" aria-label="Zavřít okno přihlášení" title="Zavřít okno přihlášení" class="absolute top-4 right-4 text-neo-black hover:bg-neo-red hover:text-white border-2 border-transparent hover:border-neo-black transition-colors p-1 rounded-md focus-visible:ring-2 focus-visible:ring-neo-black focus-visible:outline-none">
+                <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
             
             <div class="w-16 h-16 bg-neo-blue border-2 border-neo-black mb-4 flex items-center justify-center shadow-neo mx-auto rounded-xl theme-logo-box transition-colors duration-300" id="auth-icon-box">
