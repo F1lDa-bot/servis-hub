@@ -1,0 +1,3 @@
+## 2024-05-18 - Prevent O(N^2) DOM parsing overhead in loops
+**Learning:** Using `element.innerHTML += '...'` inside loops (e.g., when rendering calendars or lists of slots in `technic_calendar.html` and `consultant_booking.html`) causes the browser to re-parse the entire DOM structure on every iteration. This leads to an O(N^2) performance bottleneck, especially noticeably when generating grids for entire months or large arrays of slots.
+**Action:** Replace `innerHTML +=` inside loops by accumulating HTML strings (e.g., `let html = ''; ... html += '...';`) and making a single assignment `element.innerHTML = html` after the loop. Alternatively, use `document.createDocumentFragment()` when appending multiple actual DOM elements.
