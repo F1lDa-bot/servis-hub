@@ -624,8 +624,8 @@
 
     <div id="login-container" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-accent-yellow/20 backdrop-blur-sm opacity-0 invisible transition-all duration-200">
         <div id="login-card" class="w-full max-w-md relative bg-white border-2 border-main shadow-neo-lg rounded-2xl p-8 transform scale-95 neo-box transition-all duration-300">
-             <button id="close-login-button" class="absolute top-4 right-4 text-main hover:bg-accent-red hover:text-white border-2 border-transparent hover:border-main transition-colors p-1 rounded-md">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+             <button id="close-login-button" aria-label="Zavřít" title="Zavřít" class="absolute top-4 right-4 text-main hover:bg-accent-red hover:text-white border-2 border-transparent hover:border-main transition-colors p-1 rounded-md">
+                <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
             <div class="w-16 h-16 bg-accent-blue border-2 border-main mb-4 flex items-center justify-center shadow-neo mx-auto rounded-xl nav-icon-box">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -712,8 +712,8 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                     Servisní Listy
                 </h2>
-                <button id="close-templates-modal" class="text-white hover:text-red-200 transition-colors">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <button id="close-templates-modal" aria-label="Zavřít" title="Zavřít" class="text-white hover:text-red-200 transition-colors">
+                    <svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
             
@@ -727,8 +727,8 @@
             <div id="template-editor" class="hidden flex-col h-full bg-white z-10 overflow-y-auto custom-scrollbar">
                 <div class="p-4 border-b-2 border-main bg-gray-50 flex justify-between items-center sticky top-0 z-10">
                     <h3 id="editor-title" class="font-bold text-main uppercase">Editace šablony</h3>
-                    <button id="close-editor-btn" class="text-gray-500 hover:text-main">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <button id="close-editor-btn" aria-label="Zavřít" title="Zavřít" class="text-gray-500 hover:text-main">
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                 </div>
                 
@@ -954,8 +954,8 @@
     <div id="bug-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-main/80 backdrop-blur-sm opacity-0 invisible transition-all duration-300">
         <div class="w-full max-w-lg bg-white border-2 border-main shadow-neo-lg rounded-lg p-6 relative transform scale-95 transition-transform duration-300 neo-box" id="bug-card">
             
-            <button id="close-bug-modal" class="absolute top-4 right-4 text-main hover:text-accent-red transition-colors">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <button id="close-bug-modal" aria-label="Zavřít" title="Zavřít" class="absolute top-4 right-4 text-main hover:text-accent-red transition-colors">
+                <svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
 
             <h2 class="text-2xl font-bold font-heading uppercase mb-4 text-main flex items-center gap-2">
@@ -1605,8 +1605,8 @@
                         <div class="flex justify-between items-start mb-2">
                             <span class="text-[10px] font-bold uppercase text-gray-500 truncate max-w-[80px]" title="${task.category}">${task.category}</span>
                             <div class="flex items-center gap-2">
-                                <button class="pin-btn transition-transform hover:scale-110 active:scale-95 ${pinColor}" data-sku="${task.sku}" title="${isPinned ? 'Odepnout' : 'Připnout nastálo'}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                                <button class="pin-btn transition-transform hover:scale-110 active:scale-95 ${pinColor}" data-sku="${task.sku}" aria-label="${isPinned ? 'Odepnout úkon' : 'Připnout úkon'}" title="${isPinned ? 'Odepnout' : 'Připnout nastálo'}">
+                                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
                                 </button>
                                 <div class="relative group">
                                     <span class="sku-item text-xs font-bold text-main bg-gray-100 px-1 border border-main rounded cursor-pointer hover:bg-accent-yellow transition-colors" data-sku="${task.sku}">${task.sku}</span>
@@ -2018,7 +2018,7 @@
         const isPinned = pinnedSkus.includes(task.sku);
         const pinClass = isPinned ? 'text-accent-purple fill-current' : 'text-gray-300 hover:text-accent-purple';
         
-        const pinBtnHtml = `<button class="pin-btn transition-transform hover:scale-110 active:scale-95 ${pinClass} mr-2" data-sku="${task.sku}"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg></button>`;
+        const pinBtnHtml = `<button class="pin-btn transition-transform hover:scale-110 active:scale-95 ${pinClass} mr-2" data-sku="${task.sku}" aria-label="${isPinned ? 'Odepnout úkon' : 'Připnout úkon'}" title="${isPinned ? 'Odepnout' : 'Připnout nastálo'}"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg></button>`;
         
         const displayUkony = task[ukonyKey];
 
