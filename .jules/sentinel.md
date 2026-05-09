@@ -1,0 +1,4 @@
+## 2024-05-10 - escapeHTML Implementation Type-Juggling Bypass
+**Vulnerability:** A custom `escapeHTML` implementation was vulnerable to an array bypass. `if (typeof str !== 'string') return str;` allowed `['<script>alert(1)</script>']` to bypass the regex replace. During template literal interpolation (`innerHTML = \`${escaped}\``), the array was implicitly cast to a string via `.toString()`, executing the XSS.
+**Learning:** Checking `typeof str !== 'string'` in escaping logic fails against inputs parsed from JSON or arrays injected by the DOM API, as they bypass the sanitization and become malicious strings upon interpolation.
+**Prevention:** Always cast the input explicitly to a string before replacing (e.g., `String(str).replace(...)`) or perform rigorous input validation ensuring strictly primitive string types.
