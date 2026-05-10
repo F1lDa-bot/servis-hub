@@ -1,0 +1,3 @@
+## 2024-05-10 - Adding ARIA attributes to modal close buttons
+**Learning:** Found multiple close button instances in `index.html`, `kalkulacka.html`, `calc.html`, and `technic_calendar.html` without `aria-label` or `aria-hidden` attributes. Icon-only buttons need `aria-label` to be announced by screen readers, while their inner SVGs should use `aria-hidden="true"`.
+**Action:** Used JS search/replace script to dynamically add `aria-label="Zavřít ..."` and `aria-hidden="true"` to `id="close-login-button"`, `id="close-bug-modal"`, `id="close-construction-btn"`, `id="close-templates-modal"`, and `id="close-editor-btn"`.
