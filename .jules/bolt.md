@@ -1,0 +1,3 @@
+## 2026-05-11 - O(N) Array Lookups in Rendering Loops
+**Learning:** Found an instance in the codebase (`kalkulacka.html` and `calc.html`) where `Array.prototype.find` was being used repeatedly in a tight loop during UI rendering and event handling to look up tasks by `sku`. This causes O(N) time complexity linearly proportional to the size of `serviceTasksData`, which hurts overall UI responsiveness.
+**Action:** When finding repeated lookups of array elements by a unique identifier (like SKU or ID) in loops or event handlers, convert the array into a `Map` immediately after it is populated. This changes the O(N) linear search to an O(1) hash map lookup, drastically reducing the operation's time complexity.
