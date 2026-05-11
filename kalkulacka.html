@@ -1668,6 +1668,9 @@
         
         
         let serviceTasksData = [];
+        // ⚡ Bolt: Using Map for O(1) task lookups by sku instead of Array.find()
+        // Impact: Eliminates O(N) linear search overhead in rendering loops and event handlers, improving overall UI responsiveness when manipulating items.
+        let serviceTasksMap = new Map();
         let activeFilter = 'Vše';
         let isFiltersOpen = true;
         let dailyTasks = [];
@@ -1731,7 +1734,7 @@
             mostUsedGrid.innerHTML = '';
 
             combinedSkus.forEach(sku => {
-                const task = serviceTasksData.find(t => t.sku === sku);
+                const task = serviceTasksMap.get(sku);
                 if(task) {
                     const isPinned = pinnedSkus.includes(sku);
                     const pinColor = isPinned ? 'text-accent-purple fill-current' : 'text-gray-300 hover:text-accent-purple';
@@ -2111,6 +2114,8 @@
         showNeoAlert('Offline Režim', 'Nepodařilo se stáhnout online databázi. Zobrazuji lokální zálohu.', 'error');
     }
     serviceTasksData = parsedData.concat(localComponentData);
+    serviceTasksMap.clear();
+    serviceTasksData.forEach(t => serviceTasksMap.set(t.sku, t));
 
     window.localQuickTools = {
         controllers: localControllersData,
@@ -2309,7 +2314,7 @@
                     quantity = parseInt(quantityInput.value, 10);
                     if (isNaN(quantity) || quantity < 1) { quantity = 1; }
                 }
-                const taskToAdd = serviceTasksData.find(t => t.sku === sku);
+                const taskToAdd = serviceTasksMap.get(sku);
                 if (taskToAdd) {
                     for (let i = 0; i < quantity; i++) {
                         dailyTasks.push(taskToAdd);
@@ -2385,7 +2390,7 @@
             const addToCalcBtn = e.target.closest('.add-to-calc-btn');
             if (addToCalcBtn && !addToCalcBtn.disabled) {
                 const sku = addToCalcBtn.dataset.sku;
-                const taskToAdd = serviceTasksData.find(t => t.sku === sku);
+                const taskToAdd = serviceTasksMap.get(sku);
                 if (taskToAdd) {
                     dailyTasks.push(taskToAdd);
                     incrementTaskUsage(taskToAdd.sku);
@@ -2987,7 +2992,7 @@ initializeApp();
             const plusBtn = e.target.closest('.calc-btn-plus');
             if (plusBtn) {
                 const sku = plusBtn.dataset.sku;
-                const taskToAdd = serviceTasksData.find(t => t.sku === sku);
+                const taskToAdd = serviceTasksMap.get(sku);
                 if (taskToAdd) {
                     dailyTasks.push(taskToAdd);
                     incrementTaskUsage(taskToAdd.sku);
