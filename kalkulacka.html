@@ -1668,6 +1668,7 @@
         
         
         let serviceTasksData = [];
+        let serviceTasksMap = new Map(); // ⚡ Bolt: Cache tasks by SKU for O(1) lookup
         let activeFilter = 'Vše';
         let isFiltersOpen = true;
         let dailyTasks = [];
@@ -1731,7 +1732,7 @@
             mostUsedGrid.innerHTML = '';
 
             combinedSkus.forEach(sku => {
-                const task = serviceTasksData.find(t => t.sku === sku);
+                const task = serviceTasksMap.get(sku); // ⚡ Bolt: O(1) lookup
                 if(task) {
                     const isPinned = pinnedSkus.includes(sku);
                     const pinColor = isPinned ? 'text-accent-purple fill-current' : 'text-gray-300 hover:text-accent-purple';
@@ -2112,6 +2113,11 @@
     }
     serviceTasksData = parsedData.concat(localComponentData);
 
+    // ⚡ Bolt: Populate O(1) lookup map
+    // Impact: Reduces complexity from O(N^2) to O(N) when looking up tasks by SKU in render loops
+    serviceTasksMap.clear();
+    serviceTasksData.forEach(task => serviceTasksMap.set(task.sku, task));
+
     window.localQuickTools = {
         controllers: localControllersData,
         buyouts: localBuyoutDescriptionsData
@@ -2309,7 +2315,7 @@
                     quantity = parseInt(quantityInput.value, 10);
                     if (isNaN(quantity) || quantity < 1) { quantity = 1; }
                 }
-                const taskToAdd = serviceTasksData.find(t => t.sku === sku);
+                const taskToAdd = serviceTasksMap.get(sku); // ⚡ Bolt: O(1) lookup
                 if (taskToAdd) {
                     for (let i = 0; i < quantity; i++) {
                         dailyTasks.push(taskToAdd);
@@ -2385,7 +2391,7 @@
             const addToCalcBtn = e.target.closest('.add-to-calc-btn');
             if (addToCalcBtn && !addToCalcBtn.disabled) {
                 const sku = addToCalcBtn.dataset.sku;
-                const taskToAdd = serviceTasksData.find(t => t.sku === sku);
+                const taskToAdd = serviceTasksMap.get(sku); // ⚡ Bolt: O(1) lookup
                 if (taskToAdd) {
                     dailyTasks.push(taskToAdd);
                     incrementTaskUsage(taskToAdd.sku);
@@ -2987,7 +2993,7 @@ initializeApp();
             const plusBtn = e.target.closest('.calc-btn-plus');
             if (plusBtn) {
                 const sku = plusBtn.dataset.sku;
-                const taskToAdd = serviceTasksData.find(t => t.sku === sku);
+                const taskToAdd = serviceTasksMap.get(sku); // ⚡ Bolt: O(1) lookup
                 if (taskToAdd) {
                     dailyTasks.push(taskToAdd);
                     incrementTaskUsage(taskToAdd.sku);
