@@ -1,0 +1,4 @@
+## 2024-05-24 - Persistent XSS in Bug Tracker
+**Vulnerability:** User-submitted bug reports (`description`, `user`, `context`, etc.) were directly interpolated into HTML template strings and rendered via `innerHTML` in `admin_bugs.html` and `ucet.html`.
+**Learning:** This application heavily relies on vanilla JS template strings for rendering complex UI components. Because it doesn't use a framework like React or Vue, there's no automatic output encoding. Any string interpolation into `.innerHTML` is a potential XSS vector if the data source is untrusted or user-controlled.
+**Prevention:** Introduce and enforce a standard `escapeHTML` helper function whenever interpolating untrusted data into template strings destined for `.innerHTML`. Alternatively, use `.textContent` for text-only updates where structural HTML is not required.
