@@ -941,6 +941,10 @@
                 }
             }
 
+            function escapeHTML(str) {
+                return String(str).replace(/[&<>"']/g, match => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[match]);
+            }
+
             async function loadMyBugs(email) {
                 const listEl = document.getElementById('bugs-list'), noBugsEl = document.getElementById('no-bugs'), loadingEl = document.getElementById('loading-bugs'), errorEl = document.getElementById('bugs-error');
                 loadingEl.classList.remove('hidden'); listEl.classList.add('hidden'); noBugsEl.classList.add('hidden');
@@ -956,8 +960,8 @@
                         else if (bug.status === 'active') { statusClass = 'bg-neo-yellow text-neo-black border-neo-black'; statusText = 'V ŘEŠENÍ'; }
                         let iconSvg = bug.type === 'feature' ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>' : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
                         const date = new Date(bug.timestamp).toLocaleDateString('cs-CZ');
-                        let adminResponse = bug.admin_response ? `<div class="mt-4 p-3 bg-gray-50 rounded text-xs border-l-2 border-neo-black"><div class="font-bold uppercase text-[10px] text-gray-500 mb-1">Odpověď:</div><p class="leading-relaxed text-gray-800">"${bug.admin_response}"</p></div>` : '';
-                        return `<div class="neo-box p-5 relative overflow-hidden flex flex-col h-full hover:shadow-lg transition-shadow"><div class="flex justify-between items-start mb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 flex items-center justify-center bg-gray-50 border-2 border-black rounded-lg shrink-0 text-neo-black">${iconSvg}</div><div><h3 class="font-bold font-display uppercase leading-tight text-sm">${bug.context || 'Obecné'}</h3><span class="text-xs text-gray-400 font-mono font-bold">${date}</span></div></div><div class="px-2 py-1 rounded border border-black text-[10px] font-bold uppercase tracking-wide shrink-0 ${statusClass}">${statusText}</div></div><p class="text-gray-600 font-medium text-sm flex-grow leading-relaxed">${bug.description}</p>${adminResponse}</div>`;
+                        let adminResponse = bug.admin_response ? `<div class="mt-4 p-3 bg-gray-50 rounded text-xs border-l-2 border-neo-black"><div class="font-bold uppercase text-[10px] text-gray-500 mb-1">Odpověď:</div><p class="leading-relaxed text-gray-800">"${escapeHTML(bug.admin_response)}"</p></div>` : '';
+                        return `<div class="neo-box p-5 relative overflow-hidden flex flex-col h-full hover:shadow-lg transition-shadow"><div class="flex justify-between items-start mb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 flex items-center justify-center bg-gray-50 border-2 border-black rounded-lg shrink-0 text-neo-black">${iconSvg}</div><div><h3 class="font-bold font-display uppercase leading-tight text-sm">${escapeHTML(bug.context || 'Obecné')}</h3><span class="text-xs text-gray-400 font-mono font-bold">${date}</span></div></div><div class="px-2 py-1 rounded border border-black text-[10px] font-bold uppercase tracking-wide shrink-0 ${statusClass}">${statusText}</div></div><p class="text-gray-600 font-medium text-sm flex-grow leading-relaxed">${escapeHTML(bug.description)}</p>${adminResponse}</div>`;
                     }).join('');
                 }
             }
