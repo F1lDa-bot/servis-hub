@@ -870,7 +870,9 @@ document.getElementById('internal-block-form').onsubmit = async (event) => {
                         </button>
                     `;
                 }
-                list.innerHTML += `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`;
+                // ⚡ Bolt: Replaced list.innerHTML += with insertAdjacentHTML inside the loop
+                // Impact: Avoids redundant parsing of the list container for each slot
+                list.insertAdjacentHTML('beforeend', `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`);
             });
         }
 function escapeHtml(text) {
@@ -937,11 +939,19 @@ function escapeHtml(text) {
             let startDay = firstDayOfMonth.getDay(); 
             if (startDay === 0) startDay = 6; else startDay -= 1; 
 
+            // ⚡ Bolt: Accumulate HTML strings to avoid O(N^2) innerHTML repaints inside loops
+            // Impact: Faster calendar grid rendering
+            let emptyCellsHtml = '';
             for (let i = 0; i < startDay; i++) {
-                calendarGrid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+                emptyCellsHtml += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            }
+            if (emptyCellsHtml) {
+                calendarGrid.insertAdjacentHTML('beforeend', emptyCellsHtml);
             }
             const today = new Date();
             today.setHours(0, 0, 0, 0);
+
+            let daysHtml = '';
 
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -965,7 +975,10 @@ function escapeHtml(text) {
                     if (dateString === selectedDate) classes += ' selected-date';
                 }
 
-                calendarGrid.innerHTML += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
+                daysHtml += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
+            }
+            if (daysHtml) {
+                calendarGrid.insertAdjacentHTML('beforeend', daysHtml);
             }
         }
         
