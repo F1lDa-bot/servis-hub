@@ -433,7 +433,13 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             let startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
-            for (let i = 0; i < startDay; i++) grid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            // ⚡ Bolt: Use string accumulator instead of innerHTML += in loop to prevent O(N^2) DOM reparsing overhead
+            // Impact: Reduces rendering time for empty days significantly
+            let emptyCellsHtml = '';
+            for (let i = 0; i < startDay; i++) emptyCellsHtml += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            if (emptyCellsHtml) {
+                grid.insertAdjacentHTML('beforeend', emptyCellsHtml);
+            }
 
             const todayStr = new Date().toISOString().split('T')[0];
 
@@ -581,7 +587,9 @@
                         </div>
                     `;
                 }
-                list.innerHTML += html;
+                // ⚡ Bolt: Replaced list.innerHTML += html with insertAdjacentHTML
+                // Impact: Avoids redundant parsing of the entire list for every slot
+                list.insertAdjacentHTML('beforeend', html);
             });
         }
 
