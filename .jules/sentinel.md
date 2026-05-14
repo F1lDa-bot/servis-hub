@@ -1,0 +1,4 @@
+## 2025-02-14 - HTML Decoding in Inline Event Handlers
+**Vulnerability:** Stored XSS via inline event handlers (e.g., `onclick`) when using `escapeJsStr` alone.
+**Learning:** When injecting dynamic data into inline JavaScript event handlers (like `onclick="..."`), relying solely on JavaScript string escaping (like replacing `'` with `\x27`) is insufficient. If an attacker inputs HTML entities (e.g., `&apos;`), the HTML parser will decode them into literal quotes *before* the JavaScript engine executes the code, allowing the attacker to break out of the string context.
+**Prevention:** Data injected into HTML event handler attributes must be properly HTML-escaped *after* being JS-escaped, or preferably, avoid inline event handlers altogether by using DOM property assignments (`element.onclick = ...`).
