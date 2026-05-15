@@ -1,0 +1,3 @@
+## 2023-10-27 - O(N²) Performance Anti-Pattern: innerHTML += in Loops
+**Learning:** Appending to `innerHTML` inside a loop (`element.innerHTML += '...'`) forces the browser to re-serialize the entire DOM of the container, concatenate the string, and re-parse the *entire* accumulated HTML string back into DOM nodes on *every iteration*. This results in an O(N²) time complexity for DOM manipulation, causing severe main thread blocking, especially on low-end devices or with large lists.
+**Action:** Always accumulate HTML strings in a variable during the loop (`let html = ''; html += '...';`) and perform a single DOM update (`element.innerHTML = html;`) at the end, converting the operation to O(N) complexity.
