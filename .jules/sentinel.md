@@ -1,0 +1,4 @@
+## 2024-05-16 - DOM-based XSS via Error Messages
+**Vulnerability:** Error messages originating from external APIs or exception objects were directly injected into the DOM using template literals and `element.innerHTML = \`... \${error.message} ...\``.
+**Learning:** This is a common pattern in the repository for rendering quick UI feedback (like toast notifications or status text). While convenient, it allows for Cross-Site Scripting (XSS) if the source of the error message contains malicious HTML/JavaScript and is unescaped.
+**Prevention:** Always use `.textContent` to assign unescaped strings to DOM elements instead of `.innerHTML`. If the error message needs to be wrapped in HTML tags, create the HTML shell first with an empty container (e.g., `<span class="error"></span>`), and then explicitly set the `.textContent` of that container.

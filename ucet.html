@@ -587,7 +587,10 @@
                     if (!response.ok) throw new Error("Soubor nelze načíst");
                     const markdownText = await response.text();
                     contentDiv.innerHTML = marked.parse(markdownText);
-                } catch (error) { contentDiv.innerHTML = `<div class="p-4 bg-red-50 text-red-600 font-bold border border-red-200">Chyba: ${error.message}</div>`; }
+                } catch (error) {
+                    contentDiv.innerHTML = `<div class="p-4 bg-red-50 text-red-600 font-bold border border-red-200">Chyba: <span class="error-msg"></span></div>`;
+                    contentDiv.querySelector('.error-msg').textContent = error.message;
+                }
             }
             window.closeMarkdown = function() { document.getElementById('md-viewer-modal').classList.add('hidden'); }
             window.printMarkdown = function() {
@@ -745,7 +748,8 @@
                     renderGuides();
                 } catch (error) {
                     console.error(error);
-                    savedGrid.innerHTML = `<div class="col-span-full p-4 bg-red-50 text-red-600 font-bold border border-red-200">Chyba: ${error.message}</div>`;
+                    savedGrid.innerHTML = `<div class="col-span-full p-4 bg-red-50 text-red-600 font-bold border border-red-200">Chyba: <span class="error-msg"></span></div>`;
+                    savedGrid.querySelector('.error-msg').textContent = error.message;
                 }
             }
             function renderGuides() {
