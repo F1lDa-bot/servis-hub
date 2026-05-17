@@ -1,0 +1,3 @@
+## 2024-05-24 - Missing ARIA labels and focus outlines on icon-only buttons
+**Learning:** The application extensively uses icon-only buttons (close buttons, mobile menu toggles, floating action buttons) that lack `aria-label` attributes and focus outlines, making them invisible to screen readers and difficult to navigate via keyboard. The SVGs within these buttons also lack `aria-hidden="true"`.
+**Action:** When creating or modifying icon-only buttons, always ensure they have a descriptive `aria-label` in Czech (the application's language), an `aria-hidden="true"` attribute on the child `<svg>`, and visible focus states (e.g., `focus-visible:ring-2` with Tailwind).
