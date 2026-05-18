@@ -1,0 +1,4 @@
+## 2024-05-18 - Prevent Type-Juggling Bypasses in `escapeHTML`
+**Vulnerability:** A standard DOM-based XSS vulnerability existed where user inputs (`bug.description`, etc.) were directly interpolated into HTML strings via `.innerHTML`. However, simply adding a standard regex replace string function is risky in JavaScript.
+**Learning:** If an XSS payload is passed as an object or array via a JSON API (e.g., `["<script>alert(1)</script>"]`), and the `escapeHTML` function performs a naive type check (`if (typeof str !== 'string') return str`), the payload bypasses the escape logic. When later interpolated into HTML via template literals (e.g., `${escapedArray}`), JavaScript implicitly casts the array to a string, rendering the unescaped payload and triggering the XSS.
+**Prevention:** In `escapeHTML` functions, explicitly cast all non-null inputs to strings (`String(str)`) before returning or executing the replace logic, rather than returning early on non-string types.
