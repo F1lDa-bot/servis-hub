@@ -121,6 +121,16 @@
             document.getElementById('count-active').textContent = activeCount; document.getElementById('count-resolved').textContent = resolvedCount;
         }
 
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function createCard(bug, isResolved) {
             const date = new Date(bug.timestamp).toLocaleString('cs-CZ');
             const isFeature = bug.type === 'feature';
@@ -129,25 +139,47 @@
             div.className = `neo-card p-5 relative group border-l-8 ${borderColorClass}`;
             
             let actionsHtml = '';
-            if (isResolved) actionsHtml = `<button onclick="updateBugStatus('${bug.id}', 'active', null, this)" class="neo-btn bg-white text-xs py-2 px-3">↩ Znovu otevřít</button>`;
+            if (isResolved) actionsHtml = `<button class="neo-btn bg-white text-xs py-2 px-3 btn-reopen">↩ Znovu otevřít</button>`;
             else {
-                if (bug.status === 'new') actionsHtml += `<button onclick="updateBugStatus('${bug.id}', 'active', null, this)" class="neo-btn bg-neo-blue text-white text-xs py-2 px-3">🚀 Řešit</button>`;
-                actionsHtml += `<button onclick="updateBugStatus('${bug.id}', 'resolved', null, this)" class="neo-btn bg-neo-green text-white text-xs py-2 px-3">✔ Vyřešit</button>`;
+                if (bug.status === 'new') actionsHtml += `<button class="neo-btn bg-neo-blue text-white text-xs py-2 px-3 btn-resolve-active">🚀 Řešit</button>`;
+                actionsHtml += `<button class="neo-btn bg-neo-green text-white text-xs py-2 px-3 btn-resolve">✔ Vyřešit</button>`;
             }
 
-            let adminResponseHtml = bug.admin_response ? `<div class="mt-3 bg-neo-black text-white p-3 rounded-xl text-sm border-2 border-black"><div class="text-[10px] font-bold uppercase text-neo-yellow mb-1">Admin:</div>${bug.admin_response}</div>` : '';
+            const safeContext = escapeHTML(bug.context || 'System');
+            const safeDescription = escapeHTML(bug.description);
+            const safeUser = escapeHTML(bug.user);
+            const safeAdminResponse = bug.admin_response ? escapeHTML(bug.admin_response) : '';
+
+            let adminResponseHtml = safeAdminResponse ? `<div class="mt-3 bg-neo-black text-white p-3 rounded-xl text-sm border-2 border-black"><div class="text-[10px] font-bold uppercase text-neo-yellow mb-1">Admin:</div>${safeAdminResponse}</div>` : '';
 
             div.innerHTML = `
                 <div class="loading-overlay"><div class="animate-spin rounded-full h-8 w-8 border-4 border-black border-t-transparent"></div></div>
                 <div class="flex justify-between items-start mb-2">
-                    <div class="flex items-center gap-2"><span class="text-2xl">${isFeature ? '💡' : '🐞'}</span><span class="font-bold text-[10px] uppercase bg-gray-100 px-2 py-1 rounded border-2 border-gray-200">${bug.context||'System'}</span></div>
+                    <div class="flex items-center gap-2"><span class="text-2xl">${isFeature ? '💡' : '🐞'}</span><span class="font-bold text-[10px] uppercase bg-gray-100 px-2 py-1 rounded border-2 border-gray-200">${safeContext}</span></div>
                     <span class="text-[10px] font-mono text-gray-400 font-bold">${date}</span>
                 </div>
-                <p class="font-medium mb-4 text-sm">${bug.description}</p>
+                <p class="font-medium mb-4 text-sm">${safeDescription}</p>
                 ${adminResponseHtml}
-                <div class="flex items-center gap-2 text-[10px] text-gray-500 mb-4 bg-gray-50 p-2 rounded border-2 border-gray-100 mt-4"><span class="font-bold uppercase text-neo-blue">👤 ${bug.user}</span></div>
-                <div class="mt-4 flex gap-2 pt-2">${actionsHtml}<button onclick="addAdminResponse('${bug.id}', this)" class="neo-btn bg-white p-2">💬</button><div class="flex-grow"></div><button onclick="deleteBug('${bug.id}', this)" class="neo-btn bg-white p-2 text-red-400 hover:text-red-600">🗑</button></div>
+                <div class="flex items-center gap-2 text-[10px] text-gray-500 mb-4 bg-gray-50 p-2 rounded border-2 border-gray-100 mt-4"><span class="font-bold uppercase text-neo-blue">👤 ${safeUser}</span></div>
+                <div class="mt-4 flex gap-2 pt-2">${actionsHtml}<button class="neo-btn bg-white p-2 btn-comment">💬</button><div class="flex-grow"></div><button class="neo-btn bg-white p-2 text-red-400 hover:text-red-600 btn-delete">🗑</button></div>
             `;
+
+            // Attach event listeners safely
+            const btnReopen = div.querySelector('.btn-reopen');
+            if (btnReopen) btnReopen.onclick = function() { updateBugStatus(bug.id, 'active', null, this); };
+
+            const btnResolveActive = div.querySelector('.btn-resolve-active');
+            if (btnResolveActive) btnResolveActive.onclick = function() { updateBugStatus(bug.id, 'active', null, this); };
+
+            const btnResolve = div.querySelector('.btn-resolve');
+            if (btnResolve) btnResolve.onclick = function() { updateBugStatus(bug.id, 'resolved', null, this); };
+
+            const btnComment = div.querySelector('.btn-comment');
+            if (btnComment) btnComment.onclick = function() { addAdminResponse(bug.id, this); };
+
+            const btnDelete = div.querySelector('.btn-delete');
+            if (btnDelete) btnDelete.onclick = function() { deleteBug(bug.id, this); };
+
             return div;
         }
 
