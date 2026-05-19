@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessibility for Icon-only Close Buttons
+**Learning:** Modal/dialog close buttons using raw SVG icons frequently omit `aria-label` and `aria-hidden` attributes in this app, negatively impacting screen reader UX. Also, relying solely on `hover` states rather than combining them with explicit `focus-visible` states impairs keyboard navigation accessibility.
+**Action:** When adding or auditing modal popups, actively enforce adding `aria-label="Zavřít..."` in Czech on the parent button, `aria-hidden="true"` on the SVG itself, and `focus-visible:ring-2` class to ensure screen reader compatibility and keyboard operability.
