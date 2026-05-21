@@ -130,6 +130,19 @@
         let currentPath = '.';
         let currentEditingFile = null;
 
+        function escapeHTML(str) {
+            if (typeof str !== 'string') return String(str);
+            return str.replace(/[&<>'"]/g,
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag])
+            );
+        }
+
         function formatSize(bytes) {
             if (bytes === 0) return '0 B';
             const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'], i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -193,7 +206,7 @@
             if (res.success) {
                 renderFiles(res.files);
             } else {
-                els.fileList.innerHTML = `<div class="text-red-500 font-bold text-center p-8">Chyba: ${res.error}</div>`;
+                els.fileList.innerHTML = `<div class="text-red-500 font-bold text-center p-8">Chyba: ${escapeHTML(res.error)}</div>`;
             }
         };
 
@@ -215,28 +228,62 @@
                 const div = document.createElement('div');
                 div.className = 'file-item group grid grid-cols-12 gap-2 p-3 items-center';
                 const icon = f.type === 'dir' ? '📁' : '📄';
-                const nameCls = f.type === 'dir' ? 'font-bold cursor-pointer hover:text-neo-blue' : 'font-mono text-gray-700';
+                const nameCls = f.type === 'dir' ? 'font-bold cursor-pointer hover:text-neo-blue dir-name' : 'font-mono text-gray-700';
                 
                 div.innerHTML = `
                     <div class="col-span-1 text-center text-xl">${icon}</div>
-                    <div class="col-span-7 md:col-span-6 truncate ${nameCls}">${f.name}</div>
+                    <div class="col-span-7 md:col-span-6 truncate ${nameCls}">${escapeHTML(f.name)}</div>
                     <div class="col-span-2 hidden md:block text-right text-gray-400 font-mono text-xs">${f.type === 'dir' ? '-' : formatSize(f.size)}</div>
                     <div class="col-span-4 md:col-span-3 text-right flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        ${f.type === 'file' ? `<button class="neo-btn h-6 text-[10px] px-2" onclick="editFile('${f.name}')">EDIT</button>` : ''}
-                        <button class="neo-btn h-6 text-[10px] px-2 text-red-500 border-red-200" onclick="deleteItem('${f.name}')">X</button>
+                        ${f.type === 'file' ? `<button class="neo-btn h-6 text-[10px] px-2 edit-btn">EDIT</button>` : ''}
+                        <button class="neo-btn h-6 text-[10px] px-2 text-red-500 border-red-200 del-btn">X</button>
                     </div>`;
                 
-                if (f.type === 'dir') div.querySelector(`.${nameCls.split(' ')[0]}`).onclick = () => loadFiles((currentPath === '.' ? '' : currentPath + '/') + f.name);
+                if (f.type === 'dir') {
+                    div.querySelector('.dir-name').onclick = () => loadFiles((currentPath === '.' ? '' : currentPath + '/') + f.name);
+                }
+
+                if (f.type === 'file') {
+                    const editBtn = div.querySelector('.edit-btn');
+                    if (editBtn) editBtn.onclick = () => editFile(f.name);
+                }
+
+                const delBtn = div.querySelector('.del-btn');
+                if (delBtn) delBtn.onclick = () => deleteItem(f.name);
+
                 els.fileList.appendChild(div);
             });
         };
 
         const updateBreadcrumbs = (path) => {
-            const parts = path === '.' ? [] : path.split('/');
-            let html = `<span class="cursor-pointer hover:underline" onclick="loadFiles('.')">ROOT</span>`;
-            let accum = '';
-            parts.forEach(p => { accum += (accum === '' ? '' : '/') + p; html += ` <span class="text-gray-400">/</span> <span class="cursor-pointer hover:underline" onclick="loadFiles('${accum}')">${p}</span>`; });
-            els.breadcrumbs.innerHTML = html;
+            els.breadcrumbs.innerHTML = '';
+            const rootSpan = document.createElement('span');
+            rootSpan.className = 'cursor-pointer hover:underline';
+            rootSpan.textContent = 'ROOT';
+            rootSpan.onclick = () => loadFiles('.');
+            els.breadcrumbs.appendChild(rootSpan);
+
+            if (path !== '.') {
+                const parts = path.split('/');
+                let accum = '';
+                parts.forEach(p => {
+                    accum += (accum === '' ? '' : '/') + p;
+                    const sep = document.createElement('span');
+                    sep.className = 'text-gray-400 mx-1';
+                    sep.textContent = '/';
+                    els.breadcrumbs.appendChild(sep);
+
+                    const partSpan = document.createElement('span');
+                    partSpan.className = 'cursor-pointer hover:underline';
+                    partSpan.textContent = p;
+
+                    // capture the accum value
+                    const currentAccum = accum;
+                    partSpan.onclick = () => loadFiles(currentAccum);
+
+                    els.breadcrumbs.appendChild(partSpan);
+                });
+            }
         };
 
         window.editFile = async (filename) => {
@@ -282,7 +329,7 @@
                 if (res && res.loggedIn) { els.loginScreen.style.display = 'none'; els.fileManagerScreen.style.display = 'flex'; loadFiles('.'); }
             } catch(e) { 
                 els.apiStatus.classList.remove('hidden');
-                els.apiStatus.innerHTML = `⚠️ API Error: ${e.message}`;
+                els.apiStatus.textContent = `⚠️ API Error: ${e.message}`;
             }
         })();
     </script>

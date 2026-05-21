@@ -1,0 +1,4 @@
+## 2025-02-23 - DOM-based XSS via Missing Escaping in String Template Render
+**Vulnerability:** XSS in file manager application (`prohlizec.html`) caused by dynamically injecting unescaped API data (error messages, filenames, and folder paths) into `.innerHTML` and within inline event handlers (`onclick="editFile('${f.name}')"`).
+**Learning:** The frontend application extensively builds DOM using string concatenation and template literals without any HTML escaping utility, and uses inline event handlers extensively, which makes quoting breakouts trivial for user inputs.
+**Prevention:** Implement a global `escapeHTML()` function. When injecting user or API data, escape it before adding to `.innerHTML`. When attaching event listeners that need dynamic data, prefer using `.textContent` instead of `.innerHTML` or `.appendChild()`, and replace inline string event handlers with direct DOM property assignment (`element.onclick = () => ...`).
