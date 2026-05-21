@@ -1,0 +1,3 @@
+## 2024-05-21 - Icon-Only Buttons
+**Learning:** In static HTML applications with Tailwind, icon-only `<button>`s containing purely decorative `<svg>`s are common. They often lack screen reader labels and focus states. Adding structural labels should be culturally aware (e.g. Czech translations like "Otevřít menu" instead of "Open menu" in localized codebases).
+**Action:** When adding accessibility to icon-only buttons, always include `aria-label` on the parent button (using localized text), `aria-hidden="true"` on the SVG, and apply `focus-visible:ring-*` classes to ensure visible focus tracking for keyboard users.
