@@ -1,0 +1,3 @@
+## 2025-05-22 - Screen Reader Accessibility for Icon-only Modals
+**Learning:** In a vanilla HTML/Tailwind app utilizing heavy modals, it is a common anti-pattern to use icon-only close/toggle buttons (like SVG 'X' marks) without ARIA labels or focus-visible rings. This renders critical navigation and modal escapes inaccessible to screen readers and difficult to perceive for keyboard users.
+**Action:** When adding modals or toggles, always wrap bare SVGs with a button containing a descriptive aria-label (localized, e.g., 'Zavřít...'), explicitly hide the SVG using aria-hidden='true', and include distinct focus-visible tailwind rings to improve perceivability during keyboard navigation.
