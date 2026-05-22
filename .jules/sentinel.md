@@ -1,0 +1,7 @@
+## 2025-02-24 - Inline Event Handlers & innerHTML XSS Pattern
+**Vulnerability:** Critical Stored XSS vulnerability in `admin_bugs.html` due to unsafe usage of `innerHTML` with unsanitized user inputs (e.g., `bug.description`, `bug.user`) injected via string template literals. Furthermore, IDs and variables were directly interpolated into string-based inline event handlers (`onclick="updateBugStatus('${bug.id}')"`), which could be broken out of if an ID contained a quote.
+**Learning:** The codebase relies heavily on dynamically generating HTML via template strings assigned to `innerHTML`. This pattern inherently trusts API responses and completely ignores HTML/JS execution contexts. Because the application lacks a modern framework with automatic escaping (like React or Vue), every interpolation point is a potential XSS vector. Simply escaping strings for HTML context is insufficient if the variable is placed inside an inline event handler attribute context.
+**Prevention:**
+1. Always run all external data through an `escapeHTML` utility before interpolating into HTML templates.
+2. For event handlers, strictly avoid string-based inline handlers (`onclick="..."`) in template literals. Instead, query the generated elements immediately after insertion or build them using `document.createElement()` and bind listeners directly using closures (`element.onclick = () => {...}`).
+3. Alternatively, prefer `element.textContent` when only plain text rendering is needed to completely eliminate DOM-based XSS vectors.
