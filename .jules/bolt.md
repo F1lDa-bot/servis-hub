@@ -1,0 +1,3 @@
+## 2024-05-19 - O(N^2) Render Loops in Embedded Scripts
+**Learning:** Arrays of configuration data (`serviceTasksData`) were frequently parsed inline within `forEach` rendering loops via `.find()` or `.filter()`, causing silent but severe O(N^2) slowdowns as the dataset grew. Since the logic is embedded within standalone static HTML files, these are not caught by standard React/Vue profiling tools.
+**Action:** Always maintain an adjacent globally-scoped `Map` (e.g., `serviceTasksMap`) that is rebuilt exactly once whenever the source data is fetched. Update click handlers and render loops to use `Map.get()` for O(1) lookups instead.
