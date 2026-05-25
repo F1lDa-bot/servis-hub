@@ -433,7 +433,10 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             let startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
-            for (let i = 0; i < startDay; i++) grid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            // ⚡ Bolt: Accumulate HTML strings to prevent quadratic DOM parsing overhead
+            // Impact: O(1) DOM updates instead of O(N) in the renderCalendar loop
+            let calendarHtml = '';
+            for (let i = 0; i < startDay; i++) calendarHtml += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
 
             const todayStr = new Date().toISOString().split('T')[0];
 
@@ -455,12 +458,10 @@
 
                 if (isSelected) classes += ' selected-date';
 
-                const div = document.createElement('div');
-                div.className = classes;
-                div.textContent = day;
-                div.onclick = () => selectDate(dateStr, div);
-                grid.appendChild(div);
+                // Use string concatenation for the days as well, retaining the inline onclick since selectDate is globally accessible
+                calendarHtml += `<div class="${classes}" onclick="selectDate('${dateStr}', this)">${day}</div>`;
             }
+            grid.innerHTML = calendarHtml;
         }
 
         function changeMonth(delta) {
@@ -504,6 +505,10 @@
             }
 
             slots.sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+            // ⚡ Bolt: Accumulate HTML string in loop instead of repetitive innerHTML DOM writes
+            // Impact: O(1) DOM update instead of O(N), significantly faster rendering for many slots
+            let slotsHtml = '';
 
             slots.forEach(slot => {
                 const startTime = new Date(slot.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -581,8 +586,10 @@
                         </div>
                     `;
                 }
-                list.innerHTML += html;
+                slotsHtml += html;
             });
+
+            list.innerHTML = slotsHtml;
         }
 
         async function handleCancelBooking(slotId) {
