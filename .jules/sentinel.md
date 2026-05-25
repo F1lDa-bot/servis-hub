@@ -1,0 +1,4 @@
+## 2026-05-25 - XSS via unescaped API response in innerHTML interpolation
+**Vulnerability:** In `ucet.html`, the user bug reports fetched from the API (`bug.context`, `bug.description`, `bug.admin_response`) are interpolated directly into an HTML string which is then assigned to `listEl.innerHTML`. This allows an attacker (or a malicious admin) to inject arbitrary JavaScript which executes in the context of the user's session when viewing their own bugs.
+**Learning:** Even though other parts of the application (like `admin_bugs.html`) create DOM elements via `document.createElement()` and assign content safely via `element.textContent`, some cold paths or simpler UI lists use template literals and `.innerHTML`.
+**Prevention:** Always implement an `escapeHTML()` function when building HTML dynamically via template literals from untrusted API data, or preferably refactor to use DOM API methods like `document.createElement()` and `element.textContent`.
