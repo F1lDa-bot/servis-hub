@@ -421,9 +421,11 @@
             }
         }
 
+        // ⚡ Bolt: Accumulate HTML string to avoid O(N^2) innerHTML reflow penalties in loop and stringify event handlers.
+        // Impact: Eliminates ~30 reflows and document fragment creations per render
         function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
-            grid.innerHTML = '';
+            let htmlAccumulator = '';
             
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth();
@@ -433,7 +435,7 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             let startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
-            for (let i = 0; i < startDay; i++) grid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            for (let i = 0; i < startDay; i++) htmlAccumulator += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
 
             const todayStr = new Date().toISOString().split('T')[0];
 
@@ -455,12 +457,9 @@
 
                 if (isSelected) classes += ' selected-date';
 
-                const div = document.createElement('div');
-                div.className = classes;
-                div.textContent = day;
-                div.onclick = () => selectDate(dateStr, div);
-                grid.appendChild(div);
+                htmlAccumulator += `<div class="${classes}" onclick="selectDate('${dateStr}', this)">${day}</div>`;
             }
+            grid.innerHTML = htmlAccumulator;
         }
 
         function changeMonth(delta) {
@@ -494,9 +493,9 @@
             }
         }
 
+        // ⚡ Bolt: Accumulate HTML string to avoid O(N^2) innerHTML reflow penalties in slots render
         function renderSlots(slots) {
             const list = document.getElementById('slots-list');
-            list.innerHTML = '';
 
             if (slots.length === 0) {
                 list.innerHTML = '<div class="col-span-full p-8 border-2 border-dashed border-gray-300 rounded-xl text-center text-gray-400 font-bold uppercase">Žádné volné termíny ani rezervace</div>';
@@ -504,6 +503,8 @@
             }
 
             slots.sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+            let slotsHtmlAccumulator = '';
 
             slots.forEach(slot => {
                 const startTime = new Date(slot.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -581,8 +582,9 @@
                         </div>
                     `;
                 }
-                list.innerHTML += html;
+                slotsHtmlAccumulator += html;
             });
+            list.innerHTML = slotsHtmlAccumulator;
         }
 
         async function handleCancelBooking(slotId) {
