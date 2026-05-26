@@ -1,0 +1,3 @@
+## 2024-05-26 - Add accessibility to mobile menu toggles
+**Learning:** Found multiple icon-only mobile menu toggles (`<button> <svg>`) in `index.html` missing descriptive ARIA labels, focus states for keyboard users, and screen reader-hidden decorative SVGs.
+**Action:** When finding icon-only `<button>` elements, reliably add descriptive `aria-label`s in Czech (e.g. `Otevřít menu` / `Zavřít menu`), apply `focus-visible:ring-2 focus-visible:outline-none` alongside an appropriate ring color class to ensure keyboard tab accessibility without triggering for mouse clicks, and apply `aria-hidden="true"` onto child `<svg>` components to mask them from screen readers.
