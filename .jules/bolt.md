@@ -1,0 +1,3 @@
+## 2025-02-14 - Reflow Bottleneck with innerHTML +=
+**Learning:** Found an architectural anti-pattern in vanilla JS apps where `innerHTML +=` was heavily used inside large loops (like rendering calendars and slots), causing an O(N^2) reflow and re-parse penalty.
+**Action:** Always replace `element.innerHTML += ` in loops with a string accumulator variable (`let htmlAccumulator = ''`) and assign it once outside the loop. If the loop previously used `document.createElement` with a closure event listener, it can safely be converted to an inline handler with stringified parameters and `this` if the parameters are primitives.
