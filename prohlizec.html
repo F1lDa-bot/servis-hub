@@ -193,7 +193,8 @@
             if (res.success) {
                 renderFiles(res.files);
             } else {
-                els.fileList.innerHTML = `<div class="text-red-500 font-bold text-center p-8">Chyba: ${res.error}</div>`;
+                els.fileList.innerHTML = '<div class="text-red-500 font-bold text-center p-8">Chyba: <span id="error-msg"></span></div>';
+                document.getElementById('error-msg').textContent = res.error;
             }
         };
 
@@ -282,7 +283,7 @@
                 if (res && res.loggedIn) { els.loginScreen.style.display = 'none'; els.fileManagerScreen.style.display = 'flex'; loadFiles('.'); }
             } catch(e) { 
                 els.apiStatus.classList.remove('hidden');
-                els.apiStatus.innerHTML = `⚠️ API Error: ${e.message}`;
+                els.apiStatus.textContent = `⚠️ API Error: ${e.message}`;
             }
         })();
     </script>
