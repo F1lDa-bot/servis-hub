@@ -1742,8 +1742,8 @@
                         <div class="flex justify-between items-start mb-2">
                             <span class="text-[10px] font-bold uppercase text-gray-500 truncate max-w-[80px]" title="${task.category}">${task.category}</span>
                             <div class="flex items-center gap-2">
-                                <button class="pin-btn transition-transform hover:scale-110 active:scale-95 ${pinColor}" data-sku="${task.sku}" title="${isPinned ? 'Odepnout' : 'Připnout nastálo'}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                                <button class="pin-btn transition-transform hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-accent-purple ${pinColor}" data-sku="${task.sku}" aria-label="${isPinned ? 'Odepnout' : 'Připnout nastálo'}" title="${isPinned ? 'Odepnout' : 'Připnout nastálo'}">
+                                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
                                 </button>
                                 <div class="relative group">
                                     <span class="sku-item text-xs font-bold text-main bg-gray-100 px-1 border border-main rounded cursor-pointer hover:bg-accent-yellow transition-colors" data-sku="${task.sku}">${task.sku}</span>
@@ -1755,7 +1755,7 @@
                         <div class="flex items-center gap-2 mt-auto">
                             <span class="text-[10px] font-bold bg-green-100 text-green-900 px-1 border border-main">B: ${task.bonus}</span>
                             <span class="text-[10px] font-bold bg-blue-100 text-blue-900 px-1 border border-main">Ú: ${task.ukony}</span>
-                            <button class="add-to-calc-btn ml-auto neo-btn bg-accent-blue text-white w-8 h-8 flex items-center justify-center text-lg font-bold rounded hover:bg-blue-600" data-sku="${task.sku}">+</button>
+                            <button class="add-to-calc-btn ml-auto neo-btn bg-accent-blue text-white w-8 h-8 flex items-center justify-center text-lg font-bold rounded hover:bg-blue-600 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-blue-800" data-sku="${task.sku}" aria-label="Přidat úkon ${task.sku}" title="Přidat">+</button>
                         </div>`;
                     mostUsedGrid.appendChild(card);
                 }
@@ -2159,7 +2159,8 @@
         const isPinned = pinnedSkus.includes(task.sku);
         const pinClass = isPinned ? 'text-accent-purple fill-current' : 'text-gray-300 hover:text-accent-purple';
         
-        const pinBtnHtml = `<button class="pin-btn transition-transform hover:scale-110 active:scale-95 ${pinClass} mr-2" data-sku="${task.sku}"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg></button>`;
+        const pinTitle = isPinned ? 'Odepnout' : 'Připnout nastálo';
+        const pinBtnHtml = `<button class="pin-btn transition-transform hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-accent-purple ${pinClass} mr-2" data-sku="${task.sku}" aria-label="${pinTitle}" title="${pinTitle}"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg></button>`;
         
         const displayUkony = task[ukonyKey];
 
@@ -2253,7 +2254,7 @@
                     </button>
                     <div class="flex items-center gap-2">
                         <input type="number" class="quantity-input w-12 p-1 border-2 border-main text-center font-bold text-sm rounded" min="1" value="1">
-                        <button class="add-to-calc-btn neo-btn bg-accent-blue text-white px-3 py-1 font-bold text-xs" data-sku="${task.sku}">PŘIDAT</button>
+                        <button class="add-to-calc-btn neo-btn bg-accent-blue text-white px-3 py-1 font-bold text-xs focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-blue-800" data-sku="${task.sku}" aria-label="Přidat úkon ${task.sku}" title="Přidat">PŘIDAT</button>
                     </div>
                 </div>`;
         }
