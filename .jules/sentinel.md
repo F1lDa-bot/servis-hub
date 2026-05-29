@@ -1,0 +1,4 @@
+## 2025-02-14 - Fix DOM XSS via innerHTML and inline event handlers in file manager
+**Vulnerability:** File manager dynamically rendered API results using `innerHTML` with string interpolation for file names and error messages, and used inline `onclick="editFile('${f.name}')"` attributes for event handling.
+**Learning:** This approach exposed the UI to DOM XSS if a user uploaded files containing HTML elements, and quoting errors if filenames contained single quotes. Standard Javascript string escaping is insufficient when dealing with HTML inline event attributes.
+**Prevention:** Avoid `innerHTML` for displaying variable text; prefer `textContent` for errors. Build templates securely by applying standard `escapeHTML` logic for all interpolated parameters, remove inline event handlers (e.g. `onclick=`) entirely, and assign them programmatically after creating elements in the DOM via `querySelector('.action-btn').onclick = () => ...`.
