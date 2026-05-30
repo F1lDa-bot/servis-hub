@@ -433,7 +433,11 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             let startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
-            for (let i = 0; i < startDay; i++) grid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            // ⚡ Bolt: Accumulate HTML string instead of multiple innerHTML += assignments
+            // Impact: O(1) DOM updates instead of O(N) reflows when generating calendar
+            let calHtml = '';
+
+            for (let i = 0; i < startDay; i++) calHtml += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
 
             const todayStr = new Date().toISOString().split('T')[0];
 
@@ -455,12 +459,9 @@
 
                 if (isSelected) classes += ' selected-date';
 
-                const div = document.createElement('div');
-                div.className = classes;
-                div.textContent = day;
-                div.onclick = () => selectDate(dateStr, div);
-                grid.appendChild(div);
+                calHtml += `<div class="${classes}" onclick="selectDate('${dateStr}', this)">${day}</div>`;
             }
+            grid.innerHTML = calHtml;
         }
 
         function changeMonth(delta) {
@@ -504,6 +505,10 @@
             }
 
             slots.sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+            // ⚡ Bolt: Accumulate HTML string instead of multiple innerHTML += assignments
+            // Impact: O(1) DOM updates instead of O(N) reflows when rendering slots
+            let slotsHtml = '';
 
             slots.forEach(slot => {
                 const startTime = new Date(slot.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -581,8 +586,9 @@
                         </div>
                     `;
                 }
-                list.innerHTML += html;
+                slotsHtml += html;
             });
+            list.innerHTML = slotsHtml;
         }
 
         async function handleCancelBooking(slotId) {
