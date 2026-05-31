@@ -925,7 +925,7 @@ function escapeHtml(text) {
         
         function renderCalendar() {
             const calendarGrid = document.getElementById('calendar-grid'); 
-            calendarGrid.innerHTML = '';
+            let htmlAccumulator = '';
             
             const year = currentDate.getFullYear(); 
             const month = currentDate.getMonth();
@@ -938,7 +938,7 @@ function escapeHtml(text) {
             if (startDay === 0) startDay = 6; else startDay -= 1; 
 
             for (let i = 0; i < startDay; i++) {
-                calendarGrid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+                htmlAccumulator += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
             }
             const today = new Date();
             today.setHours(0, 0, 0, 0);
@@ -965,8 +965,12 @@ function escapeHtml(text) {
                     if (dateString === selectedDate) classes += ' selected-date';
                 }
 
-                calendarGrid.innerHTML += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
+                htmlAccumulator += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
             }
+
+            // ⚡ Bolt: Accumulate HTML strings to prevent O(N) reflows and repaints in rendering loops
+            // Impact: Significant improvement in DOM creation performance when changing months
+            calendarGrid.innerHTML = htmlAccumulator;
         }
         
         function changeMonth(delta) { currentDate.setMonth(currentDate.getMonth() + delta); selectedDate = null; document.getElementById('add-slots-btn').disabled = true; document.getElementById('add-internal-block-btn').disabled = true; document.getElementById('slots-list').innerHTML = ''; loadReservedDays(); }

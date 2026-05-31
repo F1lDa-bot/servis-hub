@@ -1,0 +1,3 @@
+## 2024-11-20 - O(N) Complexity in DOM Building
+**Learning:** Found cases where `element.innerHTML +=` was being used inside a loop to construct DOM elements for a calendar view in `technic_calendar.html` and `consultant_booking.html`. This causes O(N) reflows/repaints, which forces the browser to serialize the DOM, parse the new string, and rebuild the inner nodes on *every* loop iteration.
+**Action:** Replaced iterative `innerHTML +=` operations with a locally scoped string accumulator (`let htmlAccumulator = ''`), updating the DOM precisely once via `innerHTML = htmlAccumulator` after the loop completes.
