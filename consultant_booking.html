@@ -423,7 +423,7 @@
 
         function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
-            grid.innerHTML = '';
+            let htmlAccumulator = '';
             
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth();
@@ -433,7 +433,11 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             let startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
-            for (let i = 0; i < startDay; i++) grid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            for (let i = 0; i < startDay; i++) htmlAccumulator += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+
+            // ⚡ Bolt: Accumulate initial HTML strings to prevent O(N) reflows and repaints
+            // Impact: Significant improvement in DOM creation performance
+            grid.innerHTML = htmlAccumulator;
 
             const todayStr = new Date().toISOString().split('T')[0];
 
