@@ -130,6 +130,16 @@
         let currentPath = '.';
         let currentEditingFile = null;
 
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
         function formatSize(bytes) {
             if (bytes === 0) return '0 B';
             const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'], i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -193,7 +203,7 @@
             if (res.success) {
                 renderFiles(res.files);
             } else {
-                els.fileList.innerHTML = `<div class="text-red-500 font-bold text-center p-8">Chyba: ${res.error}</div>`;
+                els.fileList.innerHTML = `<div class="text-red-500 font-bold text-center p-8">Chyba: ${escapeHTML(res.error)}</div>`;
             }
         };
 
@@ -282,7 +292,7 @@
                 if (res && res.loggedIn) { els.loginScreen.style.display = 'none'; els.fileManagerScreen.style.display = 'flex'; loadFiles('.'); }
             } catch(e) { 
                 els.apiStatus.classList.remove('hidden');
-                els.apiStatus.innerHTML = `⚠️ API Error: ${e.message}`;
+                els.apiStatus.textContent = `⚠️ API Error: ${e.message}`;
             }
         })();
     </script>

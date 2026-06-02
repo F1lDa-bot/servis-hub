@@ -1,0 +1,4 @@
+## 2024-05-24 - DOM-based XSS via innerHTML and unsanitized API responses
+**Vulnerability:** User-controlled or API-returned plain text (like error messages) is directly assigned to `element.innerHTML`, which creates a DOM-based XSS vulnerability. If an attacker controls the API response (e.g. `e.message` or `res.error`), they can execute arbitrary JavaScript.
+**Learning:** Even internal API responses or error strings can be attack vectors if they echo user input.
+**Prevention:** Prefer assigning plain text to `element.textContent` instead of `element.innerHTML` to prevent DOM-based XSS vulnerabilities within the vanilla JavaScript application. If `innerHTML` is needed for layout formatting, sanitize the variables before interpolation, or build the DOM tree using `document.createElement()`.
