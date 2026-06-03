@@ -1,0 +1,3 @@
+## 2024-06-03 - Icon-only Buttons Accessibility
+**Learning:** Found a pattern of icon-only buttons (like mobile menu toggles, close buttons, floating action buttons) missing accessible names and keyboard focus indicators across `index.html`. Without labels, screen readers announce "button" or the generic SVG path, confusing users.
+**Action:** When creating icon-only buttons, always apply an `aria-label` to the parent `<button>`, visually hide the inner `<svg>` using `aria-hidden="true"`, and add distinct `focus-visible` ring classes using existing theme colors (like `focus-visible:ring-neo-blue`) to support keyboard navigation.
