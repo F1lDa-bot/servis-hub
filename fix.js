@@ -1,0 +1,1 @@
+console.log("Since `consultant_booking.html` uses `appendChild(div)` with an event listener attached via closure (`div.onclick = () => selectDate(dateStr, div);`), overriding `grid.innerHTML = htmlAccumulator;` would require rewriting it. But if `selectDate` is global (it is), we can change it to use `onclick` property in the HTML string.");
