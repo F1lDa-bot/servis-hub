@@ -433,7 +433,13 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             let startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
 
-            for (let i = 0; i < startDay; i++) grid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            // ⚡ Bolt: Accumulate HTML string in loop instead of using innerHTML +=
+            // Impact: Prevents O(N^2) browser re-parsing overhead for every iteration
+            let gridHtmlAcc = '';
+
+            for (let i = 0; i < startDay; i++) {
+                gridHtmlAcc += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+            }
 
             const todayStr = new Date().toISOString().split('T')[0];
 
@@ -455,12 +461,10 @@
 
                 if (isSelected) classes += ' selected-date';
 
-                const div = document.createElement('div');
-                div.className = classes;
-                div.textContent = day;
-                div.onclick = () => selectDate(dateStr, div);
-                grid.appendChild(div);
+                gridHtmlAcc += `<div class="${classes}" onclick="selectDate('${dateStr}', this)">${day}</div>`;
             }
+
+            grid.insertAdjacentHTML('beforeend', gridHtmlAcc);
         }
 
         function changeMonth(delta) {
@@ -502,6 +506,10 @@
                 list.innerHTML = '<div class="col-span-full p-8 border-2 border-dashed border-gray-300 rounded-xl text-center text-gray-400 font-bold uppercase">Žádné volné termíny ani rezervace</div>';
                 return;
             }
+
+            // ⚡ Bolt: Accumulate HTML string in loop instead of using innerHTML +=
+            // Impact: O(N) performance improvement when rendering many daily slots
+            let slotsHtmlAcc = '';
 
             slots.sort((a, b) => a.start_time.localeCompare(b.start_time));
 
@@ -581,8 +589,10 @@
                         </div>
                     `;
                 }
-                list.innerHTML += html;
+                slotsHtmlAcc += html;
             });
+
+            list.insertAdjacentHTML('beforeend', slotsHtmlAcc);
         }
 
         async function handleCancelBooking(slotId) {

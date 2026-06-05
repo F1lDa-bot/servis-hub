@@ -207,7 +207,9 @@
                 els.fileList.appendChild(upDiv);
             }
 
-            if (!files || files.length === 0) { els.fileList.innerHTML += '<div class="text-center p-8 text-gray-400 font-bold uppercase">Prázdno</div>'; return; }
+            // ⚡ Bolt: Use insertAdjacentHTML instead of innerHTML += to preserve existing children (like the upDiv) without serializing them
+            // Impact: Prevents O(N) re-parsing overhead when showing empty state
+            if (!files || files.length === 0) { els.fileList.insertAdjacentHTML('beforeend', '<div class="text-center p-8 text-gray-400 font-bold uppercase">Prázdno</div>'); return; }
 
             files.sort((a, b) => (a.type === b.type) ? a.name.localeCompare(b.name) : (a.type === 'dir' ? -1 : 1));
 
