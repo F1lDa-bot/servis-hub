@@ -219,14 +219,29 @@
                 
                 div.innerHTML = `
                     <div class="col-span-1 text-center text-xl">${icon}</div>
-                    <div class="col-span-7 md:col-span-6 truncate ${nameCls}">${f.name}</div>
+                    <div class="col-span-7 md:col-span-6 truncate ${nameCls} name-container"></div>
                     <div class="col-span-2 hidden md:block text-right text-gray-400 font-mono text-xs">${f.type === 'dir' ? '-' : formatSize(f.size)}</div>
-                    <div class="col-span-4 md:col-span-3 text-right flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        ${f.type === 'file' ? `<button class="neo-btn h-6 text-[10px] px-2" onclick="editFile('${f.name}')">EDIT</button>` : ''}
-                        <button class="neo-btn h-6 text-[10px] px-2 text-red-500 border-red-200" onclick="deleteItem('${f.name}')">X</button>
+                    <div class="col-span-4 md:col-span-3 text-right flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity actions-container">
                     </div>`;
                 
-                if (f.type === 'dir') div.querySelector(`.${nameCls.split(' ')[0]}`).onclick = () => loadFiles((currentPath === '.' ? '' : currentPath + '/') + f.name);
+                div.querySelector('.name-container').textContent = f.name;
+
+                const actionsContainer = div.querySelector('.actions-container');
+                if (f.type === 'file') {
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'neo-btn h-6 text-[10px] px-2';
+                    editBtn.textContent = 'EDIT';
+                    editBtn.onclick = () => editFile(f.name);
+                    actionsContainer.appendChild(editBtn);
+                }
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'neo-btn h-6 text-[10px] px-2 text-red-500 border-red-200';
+                deleteBtn.textContent = 'X';
+                deleteBtn.onclick = () => deleteItem(f.name);
+                actionsContainer.appendChild(deleteBtn);
+
+                if (f.type === 'dir') div.querySelector('.name-container').onclick = () => loadFiles((currentPath === '.' ? '' : currentPath + '/') + f.name);
                 els.fileList.appendChild(div);
             });
         };
