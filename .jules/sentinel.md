@@ -1,0 +1,4 @@
+## 2025-02-14 - XSS in admin_bugs.html
+**Vulnerability:** The application was directly interpolating user input (`bug.user`, `bug.description`, `bug.admin_response`, `bug.context`) into DOM using `div.innerHTML = ` string templates. This created a DOM-based Cross-Site Scripting (XSS) vulnerability.
+**Learning:** Even internal or admin-facing tools need to treat all logged input as potentially hostile. When parsing JSON data and constructing DOM dynamically via vanilla JavaScript templates, explicit HTML escaping is required before using `innerHTML`, as there's no framework (like React or Vue) to do it automatically.
+**Prevention:** Always use a custom `escapeHTML` function when displaying dynamic plain text or JSON values within `innerHTML`. When possible, prefer assigning straight text to `element.textContent` instead of using `innerHTML`.
