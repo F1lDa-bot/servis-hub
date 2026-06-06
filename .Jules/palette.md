@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessibility for Icon-only Buttons
+**Learning:** Found several icon-only buttons (`#mobile-menu-btn`, `#close-mobile-menu`, `#close-login-button`, `#close-bug-modal`, `#close-construction-btn`, and settings/scratchpad buttons) across `index.html` that lacked `aria-label` and `aria-hidden` on inner SVGs. Screen reader users would have no context for these actions.
+**Action:** Always ensure any icon-only button without text content has a descriptive localized `aria-label` (e.g., 'Zavřít menu' instead of 'Close menu') on the parent `<button>` tag, an `aria-hidden="true"` attribute on the child `<svg>`, and visible focus states like `focus-visible:ring-2 focus-visible:outline-none` for keyboard navigation.
