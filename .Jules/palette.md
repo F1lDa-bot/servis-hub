@@ -1,0 +1,1 @@
+## 2026-06-07 - Icon-Only Button ARIA Labels\n**Learning:** This application makes heavy use of icon-only buttons (like refresh, settings, or scratchpad toggles) that lack accessible names, making them invisible or confusing to screen reader users.\n**Action:** Add `aria-label` to the parent `<button>` and `aria-hidden="true"` to the inner `<svg>` on icon-only buttons.
