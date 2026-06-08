@@ -789,6 +789,9 @@ document.getElementById('internal-block-form').onsubmit = async (event) => {
     } else {
         statsCard.classList.add('hidden');
     }
+            // ⚡ Bolt: Used string accumulator instead of innerHTML += loop.
+            // Impact: Prevents O(N^2) layout thrashing when rendering many daily slots.
+            let listHtml = '';
             slots.forEach(slot => {
                 const isReserved = !!slot.customer_name;
                 const isInternal = isReserved && slot.customer_email === 'internal@system.local';
@@ -870,8 +873,9 @@ document.getElementById('internal-block-form').onsubmit = async (event) => {
                         </button>
                     `;
                 }
-                list.innerHTML += `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`;
+                listHtml += `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`;
             });
+            list.insertAdjacentHTML('beforeend', listHtml);
         }
 function escapeHtml(text) {
     if (!text) return '';
@@ -937,8 +941,12 @@ function escapeHtml(text) {
             let startDay = firstDayOfMonth.getDay(); 
             if (startDay === 0) startDay = 6; else startDay -= 1; 
 
+            // ⚡ Bolt: Replaced O(N^2) innerHTML += with string accumulator.
+            // Impact: Resolves major UI thread block during calendar month switching.
+            let gridHtml = '';
+
             for (let i = 0; i < startDay; i++) {
-                calendarGrid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+                gridHtml += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
             }
             const today = new Date();
             today.setHours(0, 0, 0, 0);
@@ -965,8 +973,9 @@ function escapeHtml(text) {
                     if (dateString === selectedDate) classes += ' selected-date';
                 }
 
-                calendarGrid.innerHTML += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
+                gridHtml += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
             }
+            calendarGrid.insertAdjacentHTML('beforeend', gridHtml);
         }
         
         function changeMonth(delta) { currentDate.setMonth(currentDate.getMonth() + delta); selectedDate = null; document.getElementById('add-slots-btn').disabled = true; document.getElementById('add-internal-block-btn').disabled = true; document.getElementById('slots-list').innerHTML = ''; loadReservedDays(); }
