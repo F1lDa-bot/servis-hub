@@ -848,14 +848,16 @@
                 }
                 if (bugs && Array.isArray(bugs)) { bugs.forEach(b => { events.push({ type: 'bug', date: new Date(b.timestamp), title: `Podnět: ${b.context || 'Bez názvu'}`, timeStr: null }); }); }
                 events.sort((a, b) => b.date - a.date); events = events.slice(0, 10);
-                timelineContainer.innerHTML = `<div class="relative pb-2"><div class="absolute -left-[31px] top-1 w-3 h-3 bg-neo-blue rounded-full border-2 border-white ring-2 ring-gray-100"></div><p class="text-xs font-bold text-gray-400 mb-0.5">Právě teď</p><p class="text-sm font-bold text-neo-black">Přihlášen v systému</p></div>`;
+                // ⚡ Bolt: Replaced O(N^2) innerHTML += with O(N) string accumulation. Impact: Eliminates DOM re-parsing on every iteration.
+                let htmlBuffer = `<div class="relative pb-2"><div class="absolute -left-[31px] top-1 w-3 h-3 bg-neo-blue rounded-full border-2 border-white ring-2 ring-gray-100"></div><p class="text-xs font-bold text-gray-400 mb-0.5">Právě teď</p><p class="text-sm font-bold text-neo-black">Přihlášen v systému</p></div>`;
                 if (events.length > 0) {
-                    timelineContainer.innerHTML += events.map(e => {
+                    htmlBuffer += events.map(e => {
                         let colorClass = e.type === 'work' ? 'bg-neo-green' : 'bg-neo-yellow';
                         let d = e.date;
                         return `<div class="relative pb-2"><div class="absolute -left-[31px] top-1 w-3 h-3 ${colorClass} rounded-full border-2 border-white ring-2 ring-gray-100"></div><p class="text-xs font-bold text-gray-400 mb-0.5">${d.getDate()}.${d.getMonth()+1}. ${d.getFullYear()}</p><p class="text-sm font-bold text-neo-black">${e.title}</p></div>`;
                     }).join('');
                 }
+                timelineContainer.innerHTML = htmlBuffer;
             }
 
             async function updateDashboard(email) {
