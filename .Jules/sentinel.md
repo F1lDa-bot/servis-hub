@@ -1,0 +1,4 @@
+## 2024-05-15 - DOM-based XSS via innerHTML in JavaScript rendering
+**Vulnerability:** User-controlled data (file names, API error messages, breadcrumbs) is directly assigned to `element.innerHTML` or interpolated into template strings assigned to `innerHTML` without prior HTML escaping.
+**Learning:** Even though this is a vanilla JS application, dynamic HTML building still requires robust HTML escaping. In loops, inline event handlers (like `onclick="editFile('${f.name}')"`) introduce secondary XSS vectors, as escaping isn't enough when quotes break out of the string boundary.
+**Prevention:** Implement a global `escapeHtml` helper. Assign user-controlled plain text directly to `textContent` where possible. For complex DOM building, escape all interpolations and prefer DOM properties (`element.onclick = ...`) over inline string handlers.
