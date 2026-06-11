@@ -1,0 +1,3 @@
+## 2024-05-24 - Avoid `innerHTML +=` Loops
+**Learning:** Repetitively appending to the DOM using `element.innerHTML +=` inside loops (e.g., in `renderSlots` or `renderCalendar`) forces the browser to serialize, re-parse, and re-create the entire HTML contents of the element on every iteration. This creates an O(N^2) performance bottleneck, especially noticeable when rendering large numbers of items like days in a calendar or available booking slots.
+**Action:** Always replace `innerHTML +=` inside loops with string accumulation (`let html = ''`, then `html += ...`), followed by a single assignment or `insertAdjacentHTML('beforeend', html)` after the loop completes.
