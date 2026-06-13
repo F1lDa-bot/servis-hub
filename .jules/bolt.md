@@ -1,0 +1,3 @@
+## 2024-05-24 - [DOM Modification Performance]
+**Learning:** This codebase heavily relies on native JavaScript logic within HTML files. A common pattern in DOM manipulation loops (`renderCalendar`, `renderSlots`) is appending strings using `innerHTML +=`. This operation serializes the DOM and parses it entirely on every iteration, leading to hidden O(N^2) bottlenecks when run in large loops.
+**Action:** Replace `innerHTML +=` loops in rendering functions with a string accumulation variable, applying a single `.insertAdjacentHTML('beforeend', accumulator)` or `innerHTML = accumulator` at the end of the loop to achieve O(N) performance. Ensure that *all* relevant loops inside the function use the accumulator.
