@@ -1,0 +1,4 @@
+## 2025-02-09 - XSS Vulnerability in Bug Tracker UI
+**Vulnerability:** The bug tracker interface (`admin_bugs.html`) renders unescaped user input (such as bug context, description, user, and admin_response) directly into HTML via `div.innerHTML = ...`. This exposes the application to Cross-Site Scripting (XSS).
+**Learning:** In a vanilla web application using dynamic HTML generation via string interpolation (`innerHTML = \`...\``), any unescaped data retrieved from a JSON data source can execute malicious scripts if not explicitly sanitized. The browser engine interprets these fields as executable HTML.
+**Prevention:** Always implement a dedicated HTML escaping utility function (e.g., escaping `&, <, >, ', "` characters) and wrap all dynamic user-provided data fields within the string interpolation, or assign text using `.textContent` instead of `.innerHTML`.
