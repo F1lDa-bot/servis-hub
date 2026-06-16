@@ -789,7 +789,7 @@ document.getElementById('internal-block-form').onsubmit = async (event) => {
     } else {
         statsCard.classList.add('hidden');
     }
-            slots.forEach(slot => {
+            const accumulatedHtml = slots.map(slot => {
                 const isReserved = !!slot.customer_name;
                 const isInternal = isReserved && slot.customer_email === 'internal@system.local';
                 const isConsultantCreated = !isReserved && slot.created_by_consultant_id;
@@ -870,8 +870,10 @@ document.getElementById('internal-block-form').onsubmit = async (event) => {
                         </button>
                     `;
                 }
-                list.innerHTML += `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`;
-            });
+                return `<div class="${classes}">${iconSvg}${detailHtml}${deleteButtonHtml}</div>`;
+            }).join('');
+
+            list.insertAdjacentHTML('beforeend', accumulatedHtml);
         }
 function escapeHtml(text) {
     if (!text) return '';
@@ -937,8 +939,9 @@ function escapeHtml(text) {
             let startDay = firstDayOfMonth.getDay(); 
             if (startDay === 0) startDay = 6; else startDay -= 1; 
 
+            let htmlAccumulator = '';
             for (let i = 0; i < startDay; i++) {
-                calendarGrid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+                htmlAccumulator += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
             }
             const today = new Date();
             today.setHours(0, 0, 0, 0);
@@ -965,8 +968,10 @@ function escapeHtml(text) {
                     if (dateString === selectedDate) classes += ' selected-date';
                 }
 
-                calendarGrid.innerHTML += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
+                htmlAccumulator += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
             }
+
+            calendarGrid.innerHTML = htmlAccumulator;
         }
         
         function changeMonth(delta) { currentDate.setMonth(currentDate.getMonth() + delta); selectedDate = null; document.getElementById('add-slots-btn').disabled = true; document.getElementById('add-internal-block-btn').disabled = true; document.getElementById('slots-list').innerHTML = ''; loadReservedDays(); }

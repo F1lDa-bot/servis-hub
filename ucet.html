@@ -850,11 +850,12 @@
                 events.sort((a, b) => b.date - a.date); events = events.slice(0, 10);
                 timelineContainer.innerHTML = `<div class="relative pb-2"><div class="absolute -left-[31px] top-1 w-3 h-3 bg-neo-blue rounded-full border-2 border-white ring-2 ring-gray-100"></div><p class="text-xs font-bold text-gray-400 mb-0.5">Právě teď</p><p class="text-sm font-bold text-neo-black">Přihlášen v systému</p></div>`;
                 if (events.length > 0) {
-                    timelineContainer.innerHTML += events.map(e => {
+                    const accumulatedHtml = events.map(e => {
                         let colorClass = e.type === 'work' ? 'bg-neo-green' : 'bg-neo-yellow';
                         let d = e.date;
                         return `<div class="relative pb-2"><div class="absolute -left-[31px] top-1 w-3 h-3 ${colorClass} rounded-full border-2 border-white ring-2 ring-gray-100"></div><p class="text-xs font-bold text-gray-400 mb-0.5">${d.getDate()}.${d.getMonth()+1}. ${d.getFullYear()}</p><p class="text-sm font-bold text-neo-black">${e.title}</p></div>`;
                     }).join('');
+                    timelineContainer.insertAdjacentHTML('beforeend', accumulatedHtml);
                 }
             }
 
