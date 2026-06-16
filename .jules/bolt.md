@@ -1,0 +1,3 @@
+## 2024-05-24 - InnerHTML Accumulation in Rendering Loops
+**Learning:** Repetitively appending to `innerHTML` (e.g. `grid.innerHTML += '...'`) inside a loop is a significant performance bottleneck in this codebase's plain JS architecture. It forces the browser to serialize and re-parse the entire existing DOM string on every iteration, changing an $O(N)$ operation into an $O(N^2)$ one.
+**Action:** Always accumulate HTML strings in a variable during the loop and set `innerHTML` exactly once at the end, or use `insertAdjacentHTML('beforeend', ...)` if appending to existing nodes. This must be fixed across calendar/rendering components like `consultant_booking.html`, `technic_calendar.html`, and `ucet.html`.
