@@ -1,0 +1,3 @@
+## 2024-06-17 - Repetitive `innerHTML +=` Refactoring
+**Learning:** Repetitive `innerHTML +=` inside loops forces the browser to serialize and re-parse the entire HTML contents on every iteration, leading to hidden O(N^2) time complexity bottlenecks during DOM rendering in JavaScript embedded within vanilla HTML templates.
+**Action:** When finding `innerHTML +=` within a loop, always refactor it to accumulate string HTML output in a local variable, and perform a single `.innerHTML = accumulator` or `.insertAdjacentHTML('beforeend', accumulator)` operation after the loop ends. Check all loops (e.g. initial padding grids, data map/forEach iterations).
