@@ -1,0 +1,4 @@
+## 2024-06-18 - [Fix Stored XSS in Bug Tracking System]
+**Vulnerability:** Unsanitized user inputs (`bug.description`, `bug.user`, `bug.context`, `bug.admin_response`) were injected directly into the DOM via `innerHTML` template strings in `admin_bugs.html` and `ucet.html`. This allowed attackers to execute arbitrary JavaScript (Stored XSS) by submitting bugs with malicious payloads.
+**Learning:** Even internal or admin-facing tools must sanitize all JSON data retrieved from logs or APIs before rendering them into the DOM using `innerHTML`. The `innerHTML` assignment parses scripts if maliciously injected, putting the system at risk.
+**Prevention:** Always use a helper function to HTML-escape data (converting `<`, `>`, `&`, `"`, `'` to their respective HTML entities) before interpolation into `innerHTML` strings, or prefer safer DOM methods like `.textContent` and `.appendChild()`.
