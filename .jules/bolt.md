@@ -1,0 +1,3 @@
+## 2024-06-19 - O(N^2) innerHTML Loop Optimization
+**Learning:** Repetitively appending to `innerHTML` within loops (`innerHTML +=`) causes a major O(N^2) performance bottleneck because the browser must fully serialize, recalculate, and re-parse the element's entire DOM tree on every iteration. This is particularly problematic in functions like `renderCalendar` and `renderSlots` that iterate tens or hundreds of times.
+**Action:** Always refactor these loops to accumulate the HTML content into a single string variable (`let htmlAccumulator = '';`), and perform a single DOM insertion after the loop completes using `insertAdjacentHTML('beforeend', htmlAccumulator)` to safely append without destroying existing nodes.
