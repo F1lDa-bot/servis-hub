@@ -146,7 +146,7 @@
                 <p class="font-medium mb-4 text-sm">${bug.description}</p>
                 ${adminResponseHtml}
                 <div class="flex items-center gap-2 text-[10px] text-gray-500 mb-4 bg-gray-50 p-2 rounded border-2 border-gray-100 mt-4"><span class="font-bold uppercase text-neo-blue">👤 ${bug.user}</span></div>
-                <div class="mt-4 flex gap-2 pt-2">${actionsHtml}<button onclick="addAdminResponse('${bug.id}', this)" class="neo-btn bg-white p-2">💬</button><div class="flex-grow"></div><button onclick="deleteBug('${bug.id}', this)" class="neo-btn bg-white p-2 text-red-400 hover:text-red-600">🗑</button></div>
+                <div class="mt-4 flex gap-2 pt-2">${actionsHtml}<button onclick="addAdminResponse('${bug.id}', this)" class="neo-btn bg-white p-2" aria-label="Přidat komentář" title="Přidat komentář">💬</button><div class="flex-grow"></div><button onclick="deleteBug('${bug.id}', this)" class="neo-btn bg-white p-2 text-red-400 hover:text-red-600" aria-label="Smazat chybu" title="Smazat chybu">🗑</button></div>
             `;
             return div;
         }
