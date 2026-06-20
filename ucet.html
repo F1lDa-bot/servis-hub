@@ -7,6 +7,20 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
+
+        function sanitizeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>'"]/g, function(match) {
+                switch (match) {
+                    case '&': return '&amp;';
+                    case '<': return '&lt;';
+                    case '>': return '&gt;';
+                    case '"': return '&quot;';
+                    case "'": return '&#39;';
+                    default: return match;
+                }
+            });
+        }
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -587,7 +601,7 @@
                     if (!response.ok) throw new Error("Soubor nelze načíst");
                     const markdownText = await response.text();
                     contentDiv.innerHTML = marked.parse(markdownText);
-                } catch (error) { contentDiv.innerHTML = `<div class="p-4 bg-red-50 text-red-600 font-bold border border-red-200">Chyba: ${error.message}</div>`; }
+                } catch (error) { contentDiv.innerHTML = `<div class="p-4 bg-red-50 text-red-600 font-bold border border-red-200">Chyba: ${sanitizeHTML(error.message)}</div>`; }
             }
             window.closeMarkdown = function() { document.getElementById('md-viewer-modal').classList.add('hidden'); }
             window.printMarkdown = function() {
@@ -745,7 +759,7 @@
                     renderGuides();
                 } catch (error) {
                     console.error(error);
-                    savedGrid.innerHTML = `<div class="col-span-full p-4 bg-red-50 text-red-600 font-bold border border-red-200">Chyba: ${error.message}</div>`;
+                    savedGrid.innerHTML = `<div class="col-span-full p-4 bg-red-50 text-red-600 font-bold border border-red-200">Chyba: ${sanitizeHTML(error.message)}</div>`;
                 }
             }
             function renderGuides() {

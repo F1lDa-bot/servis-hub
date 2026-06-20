@@ -6,6 +6,21 @@
     <title>Kalendář Konzultanta</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
+
+        function sanitizeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>'"]/g, function(match) {
+                switch (match) {
+                    case '&': return '&amp;';
+                    case '<': return '&lt;';
+                    case '>': return '&gt;';
+                    case '"': return '&quot;';
+                    case "'": return '&#39;';
+                    default: return match;
+                }
+            });
+        }
+
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -490,7 +505,7 @@
                 currentSlotsData = data.slots || [];
                 renderSlots(currentSlotsData);
             } catch (e) {
-                list.innerHTML = `<div class="col-span-full text-red-500 font-bold text-center">Chyba: ${e.message}</div>`;
+                list.innerHTML = `<div class="col-span-full text-red-500 font-bold text-center">Chyba: ${sanitizeHTML(e.message)}</div>`;
             }
         }
 
