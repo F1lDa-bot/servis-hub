@@ -1,0 +1,4 @@
+## 2025-02-08 - DOM XSS in Error Messages
+**Vulnerability:** Multiple HTML files (`consultant_booking.html`, `prohlizec.html`, `ucet.html`) injected API error messages (`e.message`, `res.error`, `error.message`) directly into `innerHTML` using template literals (e.g., `list.innerHTML = \`<div ...>Chyba: \${e.message}</div>\``).
+**Learning:** This codebase heavily uses vanilla JS and template literals for dynamic rendering. Unsanitized insertion of externally-controlled strings (even error messages) into `innerHTML` creates a DOM XSS vulnerability if an API returns malicious content.
+**Prevention:** Always wrap dynamically inserted variables with a robust `sanitizeHTML` function before assigning them via `innerHTML`, or use `textContent` where applicable to avoid HTML interpretation altogether.
