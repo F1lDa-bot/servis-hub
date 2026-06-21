@@ -1,0 +1,4 @@
+## 2023-10-27 - [High] DOM XSS via unescaped Template Literals in .innerHTML
+**Vulnerability:** User-provided inputs (e.g., bug descriptions, usernames, context strings, and admin responses) were directly injected into an HTML string via template literals and rendered using `div.innerHTML = ...` without any sanitization in `admin_bugs.html`.
+**Learning:** In a vanilla HTML/JS application without a modern frontend framework (like React or Vue, which auto-escape by default), any dynamic DOM interpolation via `innerHTML` or `insertAdjacentHTML` requires explicit HTML encoding to prevent Cross-Site Scripting (XSS).
+**Prevention:** Always implement and enforce the use of a standard `escapeHtml` utility function whenever inserting untrusted data into the DOM using innerHTML. Alternatively, prefer using `textContent` for plain text assignments.
