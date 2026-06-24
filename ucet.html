@@ -493,6 +493,17 @@
     <script>
         (function() {
             const API_BASE_URL = 'api/';
+
+            function escapeHtml(text) {
+                if (text == null) return '';
+                return String(text)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
             let token = localStorage.getItem('authToken');
             let currentUser = null; 
             
@@ -513,7 +524,8 @@
                 const isError = type === 'error';
                 const colors = isError ? 'bg-neo-red text-white' : 'bg-neo-green text-neo-black';
                 toast.className = `${colors} border-2 border-neo-black shadow-neo px-6 py-4 font-bold text-sm transform translate-x-full transition-transform duration-300 pointer-events-auto flex items-center gap-3 rounded-lg`;
-                toast.innerHTML = `<span>${isError ? '⚠️' : '✅'}</span> <span>${message}</span>`;
+                toast.innerHTML = `<span>${isError ? '⚠️' : '✅'}</span> <span></span>`;
+                toast.lastElementChild.textContent = message;
                 container.appendChild(toast);
                 requestAnimationFrame(() => toast.classList.remove('translate-x-full'));
                 setTimeout(() => { toast.classList.add('translate-x-full'); setTimeout(() => toast.remove(), 300); }, 3000);
@@ -612,7 +624,14 @@
                 render: function() {
                     const list = document.getElementById('todo-list'); const doneCount = this.tasks.filter(t => t.done).length; document.getElementById('todo-count').textContent = `${doneCount}/${this.tasks.length} Hotovo`;
                     if (this.tasks.length === 0) { list.innerHTML = '<div class="flex flex-col items-center justify-center h-32 text-gray-400"><p class="text-xs font-bold uppercase">Máte hotovo</p></div>'; return; }
-                    list.innerHTML = this.tasks.map(t => `<div class="flex items-center gap-3 p-3 border-2 ${t.done ? 'border-gray-100 bg-gray-50 task-done' : 'border-neo-black bg-white'} rounded-lg transition-all group"><input type="checkbox" class="neo-checkbox shrink-0" ${t.done ? 'checked' : ''} onchange="TodoManager.toggle(${t.id})"><div class="flex-grow min-w-0"><p class="font-bold text-sm truncate">${t.text}</p></div><button onclick="TodoManager.remove(${t.id})" class="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 px-2">&times;</button></div>`).join('');
+                    list.innerHTML = '';
+                    this.tasks.forEach(t => {
+                        const div = document.createElement('div');
+                        div.className = `flex items-center gap-3 p-3 border-2 ${t.done ? 'border-gray-100 bg-gray-50 task-done' : 'border-neo-black bg-white'} rounded-lg transition-all group`;
+                        div.innerHTML = `<input type="checkbox" class="neo-checkbox shrink-0" ${t.done ? 'checked' : ''} onchange="TodoManager.toggle(${t.id})"><div class="flex-grow min-w-0"><p class="font-bold text-sm truncate"></p></div><button onclick="TodoManager.remove(${t.id})" class="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 px-2">&times;</button>`;
+                        div.querySelector('p').textContent = t.text;
+                        list.appendChild(div);
+                    });
                 }
             };
             window.TodoManager = TodoManager;
@@ -669,18 +688,18 @@
                         content.innerHTML = '<div class="text-center text-gray-400 font-bold py-8">Žádné položky k zobrazení.</div>';
                     } else {
                         content.innerHTML = items.map((item, index) => {
-                            const mainTitle = item.sku ? `${item.sku} - ${item.category || ''}` : (item.external || "Neznámá položka");
-                            const subTitle = item.internal || item.external || "";
+                            const mainTitle = item.sku ? `${escapeHtml(item.sku)} - ${escapeHtml(item.category || '')}` : escapeHtml(item.external || "Neznámá položka");
+                            const subTitle = escapeHtml(item.internal || item.external || "");
                             
                             return `
                             <div class="neo-box p-4 bg-white flex justify-between items-center group hover:border-neo-red transition-colors shadow-none hover:shadow-neo mb-3 last:mb-0">
                                 <div class="overflow-hidden pr-4">
                                     <div class="flex items-center gap-2 mb-1">
                                         <span class="font-bold font-display text-sm truncate text-neo-black">${mainTitle}</span>
-                                        <span class="text-[10px] font-bold bg-gray-100 px-1.5 rounded border border-gray-200">Úkony: ${item.ukony || 0}</span>
+                                        <span class="text-[10px] font-bold bg-gray-100 px-1.5 rounded border border-gray-200">Úkony: ${escapeHtml(item.ukony || 0)}</span>
                                     </div>
                                     <p class="text-xs text-gray-500 truncate">${subTitle}</p>
-                                    <p class="text-[10px] text-neo-green font-bold mt-1">Bonus: ${item.bonus || 0}</p>
+                                    <p class="text-[10px] text-neo-green font-bold mt-1">Bonus: ${escapeHtml(item.bonus || 0)}</p>
                                 </div>
                                 <button onclick="deleteHistoryItem(${index})" class="neo-btn bg-white text-neo-red border-neo-red hover:bg-neo-red hover:text-white px-3 py-2 text-xs flex items-center gap-2 shrink-0 shadow-none hover:shadow-sm">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
