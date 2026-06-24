@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessibility for Icon Buttons
+**Learning:** This application heavily relies on modal dialogues and off-canvas menus constructed in plain HTML, containing numerous close buttons and toggle buttons that rely purely on embedded SVGs without text. These `<button>` elements currently lack proper `aria-label`s, rendering them functionally invisible to screen readers, and the nested `<svg>` icons lack `aria-hidden="true"`.
+**Action:** When working in this application, specifically target icon-only buttons (like `#mobile-menu-btn`, `#close-mobile-menu`, and numerous `#close-*-btn`) and inject proper Czech `aria-label` attributes (e.g., "Otevřít menu", "Zavřít"). Also ensure nested SVGs receive `aria-hidden="true"`.
