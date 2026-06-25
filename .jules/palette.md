@@ -1,0 +1,3 @@
+## 2024-03-24 - Accessibility for Icon-only Buttons
+**Learning:** The application extensively uses off-canvas menus and modal dialogues containing icon-only buttons (using embedded SVGs) such as 'toggleScratchpad', 'close-mobile-menu', and 'mobile-menu-btn'. Without explicit `aria-label` attributes on the buttons and `aria-hidden="true"` on the nested SVGs, screen readers may fail to announce these interactive controls properly.
+**Action:** When adding or modifying icon-only buttons, always ensure an `aria-label` attribute (in Czech) is applied to the button element and `aria-hidden="true"` is applied to the nested `<svg>` element.
