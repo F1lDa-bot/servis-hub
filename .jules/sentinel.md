@@ -1,0 +1,4 @@
+## 2024-06-26 - DOM XSS Pattern via innerHTML with unescaped variables in event handlers
+**Vulnerability:** Prevalent dangerous pattern of template string interpolation directly into `innerHTML` for DOM construction without intermediate escaping functions, allowing DOM XSS. Malicious inputs can breakout of HTML attributes or inject scripts.
+**Learning:** Standard HTML sanitization or simple JS escaping is insufficient for variables injected into inline HTML event handlers (e.g., `onclick="fn('${id}')"`) because the browser decodes HTML entities before JavaScript parsing, enabling attribute breakout.
+**Prevention:** Always use robust `escapeHtml` for text nodes and hex encoding (`escapeJs`) for variables inside inline event handlers to prevent attribute breakouts, and avoid implicit string coercions that bypass filters.
