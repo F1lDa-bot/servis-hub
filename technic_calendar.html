@@ -925,7 +925,6 @@ function escapeHtml(text) {
         
         function renderCalendar() {
             const calendarGrid = document.getElementById('calendar-grid'); 
-            calendarGrid.innerHTML = '';
             
             const year = currentDate.getFullYear(); 
             const month = currentDate.getMonth();
@@ -937,8 +936,11 @@ function escapeHtml(text) {
             let startDay = firstDayOfMonth.getDay(); 
             if (startDay === 0) startDay = 6; else startDay -= 1; 
 
+            // Bolt: Accumulate HTML to avoid O(N^2) innerHTML repaint overhead
+            let html = '';
+
             for (let i = 0; i < startDay; i++) {
-                calendarGrid.innerHTML += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
+                html += '<div class="h-14 bg-gray-100 rounded-lg opacity-50"></div>';
             }
             const today = new Date();
             today.setHours(0, 0, 0, 0);
@@ -965,8 +967,10 @@ function escapeHtml(text) {
                     if (dateString === selectedDate) classes += ' selected-date';
                 }
 
-                calendarGrid.innerHTML += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
+                html += `<div class="${classes}" data-date="${dateString}" ${onclickAttr}>${content}</div>`;
             }
+
+            calendarGrid.innerHTML = html;
         }
         
         function changeMonth(delta) { currentDate.setMonth(currentDate.getMonth() + delta); selectedDate = null; document.getElementById('add-slots-btn').disabled = true; document.getElementById('add-internal-block-btn').disabled = true; document.getElementById('slots-list').innerHTML = ''; loadReservedDays(); }
