@@ -1,0 +1,4 @@
+## 2023-10-27 - [DOM XSS Prevention in InnerHTML]
+**Vulnerability:** Template string interpolation directly into `innerHTML` without intermediate escaping functions. This prevalent dangerous pattern caused DOM XSS vulnerabilities when dealing with user inputs. Further, IDs were unsafely injected into inline HTML event handlers (`onclick`) without JavaScript hex encoding, risking breakout attacks.
+**Learning:** Standard HTML sanitization or simple JS escaping is insufficient for inline event handler variables because the browser's HTML parser decodes it before JavaScript execution. You must use hex encoding (e.g., `\x27` for single quotes and `\x22` for double quotes).
+**Prevention:** Implement distinct escaping functions depending on context (`escapeHtml` for standard DOM insertion and `escapeJs` for event handler attributes).
