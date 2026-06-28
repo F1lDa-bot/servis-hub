@@ -1,0 +1,3 @@
+## 2024-06-28 - Missing Localized ARIA Labels in Modal Dialogues
+**Learning:** The application extensively uses modal dialogues with icon-only close buttons. These buttons often lack accessibility attributes like `aria-label` and the nested `<svg>` icons lack `aria-hidden="true"`. Since the application is primarily in Czech, adding accessibility attributes without translating them into Czech (e.g., using "Close" instead of "Zavřít") results in a poor localized experience.
+**Action:** Always verify that icon-only buttons in modals have a localized `aria-label` (e.g., `aria-label="Zavřít"`) and nested SVG icons have `aria-hidden="true"` applied to prevent screen readers from attempting to announce graphical content.
