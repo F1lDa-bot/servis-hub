@@ -1,0 +1,5 @@
+
+## $(date +%Y-%m-%d) - DOM XSS in admin_bugs.html
+**Vulnerability:** The bug tracker interface (`admin_bugs.html`) dynamically constructed HTML for bug cards by directly interpolating user-supplied data (`bug.description`, `bug.user`, `bug.context`, `bug.admin_response`, `bug.id`) into `innerHTML` using template literals, without sanitization. This allowed for Cross-Site Scripting (XSS) if a user submitted a bug with a malicious payload in any of these fields.
+**Learning:** In a vanilla HTML/JS application, relying on direct `innerHTML` injection of dynamically fetched JSON data without intermediate escaping functions is a critical vector for DOM XSS. It's crucial to distinguish between HTML escaping (for injecting content into elements) and JavaScript escaping (for injecting content into inline event handlers like `onclick`).
+**Prevention:** Always implement and use robust `escapeHtml` and `escapeJs` functions when interpolating user data into `innerHTML`. HTML context requires escaping characters like `<` and `&`, while JavaScript attribute contexts require hex encoding (like `\x27`) to prevent breaking out of string contexts and executing arbitrary code.
