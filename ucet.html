@@ -101,7 +101,7 @@
             <div class="flex justify-between items-center p-6 border-b-2 border-neo-black bg-gray-50 rounded-t-xl sticky top-0 z-10">
                 <h2 id="md-viewer-title" class="text-xl font-bold uppercase font-display truncate pr-4">Návod</h2>
                 <div class="flex gap-2">
-                    <button onclick="printMarkdown()" class="neo-btn px-3 py-1 bg-white text-xs hover:bg-neo-yellow" title="Tisk">🖨️</button>
+                    <button aria-label="Vytisknout návod" onclick="printMarkdown()" class="neo-btn px-3 py-1 bg-white text-xs hover:bg-neo-yellow" title="Tisk">🖨️</button>
                     <button onclick="closeMarkdown()" class="neo-btn px-3 py-1 bg-neo-red text-white text-xs border-neo-red">Zavřít</button>
                 </div>
             </div>
@@ -215,8 +215,8 @@
                         Upravit rozložení
                     </button>
                     
-                    <button class="neo-btn text-xs bg-white flex items-center gap-2" onclick="location.reload()">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <button aria-label="Obnovit stránku" class="neo-btn text-xs bg-white flex items-center gap-2" onclick="location.reload()">
+                        <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </button>
                 </div>
             </div>
@@ -920,7 +920,7 @@
                             <td class="p-4 text-center font-bold text-neo-blue">${dailyUkony}</td>
                             <td class="p-4 text-center font-bold text-neo-green">${dailyBonus}</td>
                             <td class="p-4 text-right text-gray-500 font-mono">${record.items_count || '-'}</td>
-                            <td class="p-4 text-center"><button class="neo-btn px-2 py-1 text-[10px] bg-white hover:bg-neo-red hover:text-white border-gray-200 shadow-none hover:shadow-sm" title="Upravit položky">✏️</button></td>
+                            <td class="p-4 text-center"><button class="neo-btn px-2 py-1 text-[10px] bg-white hover:bg-neo-red hover:text-white border-gray-200 shadow-none hover:shadow-sm" title="Upravit položky" aria-label="Upravit položky">✏️</button></td>
                         </tr>`);
                     });
                     tableBody.innerHTML = rows.join('');
