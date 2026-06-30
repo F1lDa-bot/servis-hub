@@ -771,7 +771,7 @@
                         return createGuideCard(g, isSaved, false);
                     }).join('');
                 }
-            }
+                }
             function createGuideCard(guide, isSaved, isMySection = true) {
                 const btnAction = isSaved 
                     ? `onclick="toggleGuideSave('${guide.id}', false)" class="neo-btn px-3 py-1.5 bg-white text-neo-red border-neo-red hover:bg-red-50 text-[10px] w-full"`
@@ -848,14 +848,15 @@
                 }
                 if (bugs && Array.isArray(bugs)) { bugs.forEach(b => { events.push({ type: 'bug', date: new Date(b.timestamp), title: `Podnět: ${b.context || 'Bez názvu'}`, timeStr: null }); }); }
                 events.sort((a, b) => b.date - a.date); events = events.slice(0, 10);
-                timelineContainer.innerHTML = `<div class="relative pb-2"><div class="absolute -left-[31px] top-1 w-3 h-3 bg-neo-blue rounded-full border-2 border-white ring-2 ring-gray-100"></div><p class="text-xs font-bold text-gray-400 mb-0.5">Právě teď</p><p class="text-sm font-bold text-neo-black">Přihlášen v systému</p></div>`;
+                let timelineHtml = `<div class="relative pb-2"><div class="absolute -left-[31px] top-1 w-3 h-3 bg-neo-blue rounded-full border-2 border-white ring-2 ring-gray-100"></div><p class="text-xs font-bold text-gray-400 mb-0.5">Právě teď</p><p class="text-sm font-bold text-neo-black">Přihlášen v systému</p></div>`;
                 if (events.length > 0) {
-                    timelineContainer.innerHTML += events.map(e => {
+                    timelineHtml += events.map(e => {
                         let colorClass = e.type === 'work' ? 'bg-neo-green' : 'bg-neo-yellow';
                         let d = e.date;
                         return `<div class="relative pb-2"><div class="absolute -left-[31px] top-1 w-3 h-3 ${colorClass} rounded-full border-2 border-white ring-2 ring-gray-100"></div><p class="text-xs font-bold text-gray-400 mb-0.5">${d.getDate()}.${d.getMonth()+1}. ${d.getFullYear()}</p><p class="text-sm font-bold text-neo-black">${e.title}</p></div>`;
                     }).join('');
                 }
+                timelineContainer.innerHTML = timelineHtml;
             }
 
             async function updateDashboard(email) {
@@ -960,6 +961,7 @@
                         return `<div class="neo-box p-5 relative overflow-hidden flex flex-col h-full hover:shadow-lg transition-shadow"><div class="flex justify-between items-start mb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 flex items-center justify-center bg-gray-50 border-2 border-black rounded-lg shrink-0 text-neo-black">${iconSvg}</div><div><h3 class="font-bold font-display uppercase leading-tight text-sm">${bug.context || 'Obecné'}</h3><span class="text-xs text-gray-400 font-mono font-bold">${date}</span></div></div><div class="px-2 py-1 rounded border border-black text-[10px] font-bold uppercase tracking-wide shrink-0 ${statusClass}">${statusText}</div></div><p class="text-gray-600 font-medium text-sm flex-grow leading-relaxed">${bug.description}</p>${adminResponse}</div>`;
                     }).join('');
                 }
+                timelineContainer.innerHTML = timelineHtml;
             }
 
             async function initializePage() {
