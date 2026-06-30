@@ -1,0 +1,3 @@
+## 2024-06-30 - Modal and Drawer Close Buttons Lack Accessibility
+**Learning:** This app extensively uses modal dialogues and off-canvas menus (like login and settings) constructed in plain HTML with embedded SVG icons for close buttons (`X` icons). These icon-only `<button>`s frequently lack `aria-label` attributes and the nested `<svg>`s are not hidden with `aria-hidden="true"`, causing screen readers to misinterpret them or announce redundant SVG data.
+**Action:** Always add `aria-label="Zavřít"` (Czech for "Close") to these icon-only buttons and `aria-hidden="true"` to their internal `<svg>` elements to ensure proper accessibility in this app's UI.
