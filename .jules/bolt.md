@@ -1,0 +1,3 @@
+## 2024-10-24 - DOM Parsing Bottlenecks in Loops
+**Learning:** Found severe O(N^2) DOM parsing bottleneck anti-patterns in this codebase where `innerHTML +=` is called repeatedly inside `for` loops (e.g., `renderCalendar` and `renderSlots` in `technic_calendar.html`). This forces the browser to re-parse and reconstruct the entire growing DOM tree on each iteration, severely degrading performance during rendering.
+**Action:** Always refactor iterative DOM construction by accumulating HTML into a single JavaScript string variable (e.g., `let html = ''; html += ...`) and performing a single `innerHTML` assignment after the loop.
