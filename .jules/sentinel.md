@@ -1,0 +1,4 @@
+## 2024-05-15 - Unescaped XSS via innerHTML rendering pattern
+**Vulnerability:** Found `admin_bugs.html` and `ucet.html` injecting unescaped raw user variables (e.g., `bug.description`, `bug.user`, `bug.context`) directly into string template literals assigned to `innerHTML`. This causes highly exploitable DOM XSS.
+**Learning:** In vanilla JavaScript setups without UI frameworks handling output sanitization (like React's `{}` syntax or Vue's `v-html`), there is a frequent dangerous pattern of building entire complex HTML cards via string template literals and appending them via `innerHTML`.
+**Prevention:** Always introduce a dedicated `escapeHtml` function replacing HTML entities (`&`, `<`, `>`, `"`, `'`) and map user inputs through it before passing them to string template literals that interact with `innerHTML`, or refactor to use `document.createElement()` with `.textContent`.
