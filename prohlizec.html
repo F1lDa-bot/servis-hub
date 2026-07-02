@@ -198,37 +198,34 @@
         };
 
         const renderFiles = (files) => {
-            els.fileList.innerHTML = '';
+            let html = '';
             if (currentPath !== '.') {
-                const upDiv = document.createElement('div');
-                upDiv.className = 'file-item cursor-pointer bg-yellow-50 hover:bg-yellow-100 p-3 font-bold text-gray-600 pl-4';
-                upDiv.innerHTML = '↩ ZPĚT';
-                upDiv.onclick = () => { const p = currentPath.split('/'); p.pop(); loadFiles(p.join('/') || '.'); };
-                els.fileList.appendChild(upDiv);
+                html += `<div class="file-item cursor-pointer bg-yellow-50 hover:bg-yellow-100 p-3 font-bold text-gray-600 pl-4" onclick="const p = currentPath.split('/'); p.pop(); loadFiles(p.join('/') || '.');">↩ ZPĚT</div>`;
             }
 
-            if (!files || files.length === 0) { els.fileList.innerHTML += '<div class="text-center p-8 text-gray-400 font-bold uppercase">Prázdno</div>'; return; }
+            if (!files || files.length === 0) {
+                els.fileList.innerHTML = html + '<div class="text-center p-8 text-gray-400 font-bold uppercase">Prázdno</div>';
+                return;
+            }
 
             files.sort((a, b) => (a.type === b.type) ? a.name.localeCompare(b.name) : (a.type === 'dir' ? -1 : 1));
 
             files.forEach(f => {
-                const div = document.createElement('div');
-                div.className = 'file-item group grid grid-cols-12 gap-2 p-3 items-center';
                 const icon = f.type === 'dir' ? '📁' : '📄';
                 const nameCls = f.type === 'dir' ? 'font-bold cursor-pointer hover:text-neo-blue' : 'font-mono text-gray-700';
+                const dirClickAttr = f.type === 'dir' ? `onclick="loadFiles((currentPath === '.' ? '' : currentPath + '/') + '${f.name}')"` : '';
                 
-                div.innerHTML = `
+                html += `<div class="file-item group grid grid-cols-12 gap-2 p-3 items-center">
                     <div class="col-span-1 text-center text-xl">${icon}</div>
-                    <div class="col-span-7 md:col-span-6 truncate ${nameCls}">${f.name}</div>
+                    <div class="col-span-7 md:col-span-6 truncate ${nameCls}" ${dirClickAttr}>${f.name}</div>
                     <div class="col-span-2 hidden md:block text-right text-gray-400 font-mono text-xs">${f.type === 'dir' ? '-' : formatSize(f.size)}</div>
                     <div class="col-span-4 md:col-span-3 text-right flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         ${f.type === 'file' ? `<button class="neo-btn h-6 text-[10px] px-2" onclick="editFile('${f.name}')">EDIT</button>` : ''}
                         <button class="neo-btn h-6 text-[10px] px-2 text-red-500 border-red-200" onclick="deleteItem('${f.name}')">X</button>
-                    </div>`;
-                
-                if (f.type === 'dir') div.querySelector(`.${nameCls.split(' ')[0]}`).onclick = () => loadFiles((currentPath === '.' ? '' : currentPath + '/') + f.name);
-                els.fileList.appendChild(div);
+                    </div>
+                </div>`;
             });
+            els.fileList.innerHTML = html;
         };
 
         const updateBreadcrumbs = (path) => {
