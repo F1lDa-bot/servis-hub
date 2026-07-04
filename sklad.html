@@ -77,6 +77,9 @@
 </div>
 
 <script>
+    function escapeHtml(text) { if (text == null) return ''; return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+    function escapeJs(text) { if (text == null) return ''; return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\x27").replace(/"/g, "\\x22").replace(/&/g, "\\x26").replace(/\n/g, '\\n').replace(/\r/g, '\\r'); }
+
     // VÁŠ NOVÝ ODKAZ
     const webAppUrl = 'https://script.google.com/macros/s/AKfycbzZEqdJ6wJXil04x5EKjb5xTPOMVSjvAHZFtpvwvL6O5NrZsE6Qo3Dpje2kyQPoaJaf/exec';
     
@@ -158,15 +161,15 @@
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><span class="status-dot ${statusClass}" title="${statusText}"></span></td>
-                <td><strong>${row.sku}</strong></td>
-                <td>${row.name}</td>
+                <td><strong>${escapeHtml(row.sku)}</strong></td>
+                <td>${escapeHtml(row.name)}</td>
                 <td>
-                    <input type="number" min="0" class="input-number" value="${qty}" onchange="updateLocalData('${row.sku}', 'qty', this.value)">
+                    <input type="number" min="0" class="input-number" value="${qty}" onchange="updateLocalData('${escapeJs(row.sku)}', 'qty', this.value)">
                     <span class="metric-label">${row.metric || 'ks'}</span>
                 </td>
                 <td class="recommendation">${recommended > 0 ? '+ ' + recommended + ' ks' : '-'}</td>
                 <td>
-                    <input type="number" min="0" class="input-number" value="${ordered}" onchange="updateLocalData('${row.sku}', 'ordered', this.value)">
+                    <input type="number" min="0" class="input-number" value="${ordered}" onchange="updateLocalData('${escapeJs(row.sku)}', 'ordered', this.value)">
                 </td>
             `;
             tbody.appendChild(tr);

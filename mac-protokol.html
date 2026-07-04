@@ -340,6 +340,9 @@
 </div>
 
 <script>
+    function escapeHtml(text) { if (text == null) return ''; return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+    function escapeJs(text) { if (text == null) return ''; return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\x27").replace(/"/g, "\\x22").replace(/&/g, "\\x26").replace(/\n/g, '\\n').replace(/\r/g, '\\r'); }
+
     const defaultTests = [
         { name: "Paměť" },
         { name: "Klávesnice" },
@@ -739,11 +742,11 @@
         document.getElementById('price-bonus').value = data.bonus;
 
         const aiTip = document.getElementById('ai-tip');
-        aiTip.innerHTML = `<strong style="display:block; margin-bottom:5px; color: var(--iwant-magenta); text-transform:uppercase;">Proč upgradovat na doporučený model:</strong>${data.perf}`;
+        aiTip.innerHTML = `<strong style="display:block; margin-bottom:5px; color: var(--iwant-magenta); text-transform:uppercase;">Proč upgradovat na doporučený model:</strong>${escapeHtml(data.perf)}`;
         aiTip.style.display = 'block';
 
         const fomoTip = document.getElementById('fomo-tip');
-        fomoTip.innerHTML = `<strong>Poznámka technika k vašemu modelu:</strong> ${data.fomo}`;
+        fomoTip.innerHTML = `<strong>Poznámka technika k vašemu modelu:</strong> ${escapeHtml(data.fomo)}`;
         fomoTip.style.display = 'block';
 
         document.getElementById('price-new').dispatchEvent(new Event('input'));
