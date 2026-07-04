@@ -7,6 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
+    function escapeHtml(text) { if (text == null) return ''; return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+    function escapeJs(text) { if (text == null) return ''; return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\x27").replace(/"/g, "\\x22").replace(/&/g, "\\x26").replace(/\n/g, '\\n').replace(/\r/g, '\\r'); }
+
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -669,8 +672,8 @@
                         content.innerHTML = '<div class="text-center text-gray-400 font-bold py-8">Žádné položky k zobrazení.</div>';
                     } else {
                         content.innerHTML = items.map((item, index) => {
-                            const mainTitle = item.sku ? `${item.sku} - ${item.category || ''}` : (item.external || "Neznámá položka");
-                            const subTitle = item.internal || item.external || "";
+                            const mainTitle = escapeHtml(item.sku ? `${item.sku} - ${item.category || ''}` : (item.external || "Neznámá položka"));
+                            const subTitle = escapeHtml(item.internal || item.external || "");
                             
                             return `
                             <div class="neo-box p-4 bg-white flex justify-between items-center group hover:border-neo-red transition-colors shadow-none hover:shadow-neo mb-3 last:mb-0">
@@ -900,13 +903,13 @@
                                 const items = JSON.parse(jsonSource);
                                 const stats = {};
                                 items.forEach(item => {
-                                    const name = item.sku ? `<span class="font-bold text-neo-black">${item.sku}</span>` : (item.external || "Položka");
+                                    const name = item.sku ? `<span class="font-bold text-neo-black">${escapeHtml(item.sku)}</span>` : escapeHtml(item.external || "Položka");
                                     stats[name] = (stats[name] || 0) + 1;
                                 });
                                 tooltipContent = Object.entries(stats).map(([name, count]) => `${count}x ${name}`).join('<br>');
                                 if(items.length > 0) tooltipContent += `<br><span class="text-neo-blue mt-2 block border-t border-gray-200 pt-1 font-bold">Klikněte pro úpravu</span>`;
                             } else {
-                                tooltipContent = record.description || "Bez detailu";
+                                tooltipContent = escapeHtml(record.description || "Bez detailu");
                             }
                         } catch (e) { console.error("Chyba parsování JSONu historie", e); tooltipContent = "Chyba dat"; }
 
