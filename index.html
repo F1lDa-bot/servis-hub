@@ -419,8 +419,8 @@
                         </div>
                         
                         <div class="flex lg:hidden">
-                            <button id="mobile-menu-btn" class="p-2 border-2 border-neo-black bg-white shadow-neo-sm text-neo-black active:shadow-none active:translate-y-[2px] transition-all rounded-md">
-                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <button id="mobile-menu-btn" aria-label="Otevřít mobilní menu" class="p-2 border-2 border-neo-black bg-white shadow-neo-sm text-neo-black active:shadow-none active:translate-y-[2px] transition-all rounded-md">
+                                <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                                 </svg>
                             </button>
@@ -873,8 +873,8 @@
     </div>
     <div id="mobile-menu" class="fixed inset-0 z-30 bg-neo-black/95 backdrop-blur-sm flex flex-col p-6 opacity-0 invisible transition-all duration-300 lg:hidden">
         <div class="flex justify-end mb-8">
-            <button id="close-mobile-menu" class="text-white p-2 hover:bg-white/10 rounded-full">
-                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <button id="close-mobile-menu" aria-label="Zavřít mobilní menu" class="text-white p-2 hover:bg-white/10 rounded-full">
+                 <svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
         </div>
         <nav class="flex flex-col gap-4 text-center">
@@ -896,8 +896,8 @@
 
     <div id="login-container" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neo-yellow/20 backdrop-blur-sm opacity-0 invisible">
         <div id="login-card" class="w-full max-w-md relative border-2 shadow-neo-lg rounded-2xl p-8 transform scale-95 bg-white transition-all duration-300">
-             <button id="close-login-button" class="absolute top-4 right-4 text-neo-black hover:bg-neo-red hover:text-white border-2 border-transparent hover:border-neo-black transition-colors p-1 rounded-md">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+             <button id="close-login-button" aria-label="Zavřít přihlášení" class="absolute top-4 right-4 text-neo-black hover:bg-neo-red hover:text-white border-2 border-transparent hover:border-neo-black transition-colors p-1 rounded-md">
+                <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
             
             <div class="w-16 h-16 bg-neo-blue border-2 border-neo-black mb-4 flex items-center justify-center shadow-neo mx-auto rounded-xl theme-logo-box transition-colors duration-300" id="auth-icon-box">
@@ -960,8 +960,8 @@
     <div id="bug-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-neo-black/80 backdrop-blur-sm opacity-0 invisible transition-all duration-300">
         <div class="w-full max-w-lg bg-white dark:bg-dark-card border-2 border-neo-black dark:border-white shadow-neo-lg rounded-2xl p-6 relative transform scale-95 transition-transform duration-300 max-h-[90vh] overflow-y-auto" id="bug-card">
             
-            <button id="close-bug-modal" class="absolute top-4 right-4 text-neo-black dark:text-white hover:text-neo-red transition-colors">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <button id="close-bug-modal" aria-label="Zavřít nahlášení chyby" class="absolute top-4 right-4 text-neo-black dark:text-white hover:text-neo-red transition-colors">
+                <svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
 
             <h2 id="modal-title" class="text-2xl font-bold font-display uppercase mb-4 text-neo-black dark:text-white flex items-center gap-2">
@@ -1002,8 +1002,8 @@
     <div id="construction-modal" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-neo-black/80 backdrop-blur-sm opacity-0 invisible transition-all duration-300">
         <div class="w-full max-w-sm bg-white border-2 border-neo-black shadow-neo-lg rounded-2xl p-6 relative transform scale-95 transition-transform duration-300" id="construction-card">
             
-            <button id="close-construction-btn" class="absolute top-3 right-3 text-neo-black hover:text-neo-red transition-colors">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <button id="close-construction-btn" aria-label="Zavřít upozornění" class="absolute top-3 right-3 text-neo-black hover:text-neo-red transition-colors">
+                <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
 
             <div class="w-16 h-16 bg-neo-yellow border-2 border-neo-black rounded-full flex items-center justify-center mx-auto mb-4 shadow-neo theme-logo-box">
@@ -1026,8 +1026,8 @@
     <div id="settings-modal" class="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-neo-black/80 backdrop-blur-sm opacity-0 invisible transition-all duration-300">
         <div class="w-full max-w-lg bg-white border-2 border-neo-black shadow-neo-lg rounded-2xl p-6 relative transform scale-95 transition-transform duration-300 flex flex-col max-h-[85vh]">
             
-            <button onclick="toggleSettings(false)" class="absolute top-4 right-4 text-neo-black hover:text-neo-red transition-colors">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <button onclick="toggleSettings(false)" aria-label="Zavřít nastavení" class="absolute top-4 right-4 text-neo-black hover:text-neo-red transition-colors">
+                <svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
 
             <h2 class="text-2xl font-bold font-display uppercase mb-2">Nastavení Dashboardu</h2>
@@ -1057,8 +1057,8 @@
         <textarea id="scratchpad-area" class="w-full h-40 neo-input text-sm font-mono resize-none bg-yellow-50 focus:bg-white" placeholder="Sem si piš sériová čísla, kódy..."></textarea>
     </div>
 
-    <button onclick="toggleScratchpad()" class="w-12 h-12 bg-neo-yellow border-2 border-neo-black rounded-full shadow-neo flex items-center justify-center hover:bg-yellow-400 hover:scale-110 transition-all">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-neo-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <button onclick="toggleScratchpad()" aria-label="Otevřít poznámkový blok" class="w-12 h-12 bg-neo-yellow border-2 border-neo-black rounded-full shadow-neo flex items-center justify-center hover:bg-yellow-400 hover:scale-110 transition-all">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-neo-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
         </svg>
     </button>
