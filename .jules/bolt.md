@@ -1,0 +1,3 @@
+## 2026-07-07 - DOM Manipulation Performance Bottlenecks
+**Learning:** The codebase heavily relies on `innerHTML +=` within loops for rendering lists and grids (e.g., in `technic_calendar.html`, `consultant_booking.html`, `ucet.html`). This causes the browser to re-parse and re-render the entire DOM node's contents on every iteration, which is an O(N^2) operation in terms of string parsing and a significant layout thrashing bottleneck.
+**Action:** Always refactor `innerHTML +=` loops to accumulate the HTML string in a local variable first, then perform a single DOM update (e.g., `element.innerHTML = htmlString;`) after the loop concludes.
