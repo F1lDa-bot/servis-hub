@@ -523,7 +523,7 @@
                             <div class="slot-item relative border-l-8 border-l-gray-500 bg-gray-100 opacity-90">
                                 <div class="flex justify-between items-start mb-2">
                                     <span class="text-[10px] font-black uppercase text-white bg-gray-500 px-2 py-0.5 rounded">
-                                        ${slot.notes ? slot.notes : 'Interní blokace'}
+                                        ${slot.notes ? escapeHtml(slot.notes) : 'Interní blokace'}
                                     </span>
                                     <button onclick="handleDeleteSlot(${slot.id})" class="text-gray-400 hover:text-red-600 font-bold text-xl leading-none px-2" title="Smazat blokaci">&times;</button>
                                 </div>
@@ -542,10 +542,10 @@
                                     <p class="font-black text-2xl font-mono text-neo-black tracking-tighter mb-2">${startTime} - ${endTime}</p>
                                     
                                     <div class="mb-4 text-sm border-t border-red-100 pt-2">
-                                        <p class="font-bold text-gray-800">${slot.customer_name}</p>
-                                        <p class="text-gray-600">${slot.customer_phone}</p>
-                                        ${slot.sn ? `<p class="text-neo-blue font-bold font-mono text-xs mt-1">SN: ${slot.sn}</p>` : ''}
-                                        ${slot.notes ? `<p class="text-gray-500 text-xs mt-1 italic">"${slot.notes}"</p>` : ''}
+                                        <p class="font-bold text-gray-800">${escapeHtml(slot.customer_name)}</p>
+                                        <p class="text-gray-600">${escapeHtml(slot.customer_phone)}</p>
+                                        ${slot.sn ? `<p class="text-neo-blue font-bold font-mono text-xs mt-1">SN: ${escapeHtml(slot.sn)}</p>` : ''}
+                                        ${slot.notes ? `<p class="text-gray-500 text-xs mt-1 italic">"${escapeHtml(slot.notes)}"</p>` : ''}
                                     </div>
                                 </div>
 
@@ -583,6 +583,17 @@
                 }
                 list.innerHTML += html;
             });
+        }
+
+
+        function escapeHtml(text) {
+            if (text == null) return '';
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
         async function handleCancelBooking(slotId) {
